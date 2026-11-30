@@ -1,4 +1,4 @@
-# 03 · Asynchronous Programming for AI Agents
+# 03 (Asynchronous Programming for AI Agents)
 
 ## The reason of agents need asynchronization
 
@@ -14,24 +14,24 @@ A multi-agent system mostly does **I/O-bound** work: LLM calls, web search, scra
 
 ```mermaid
 flowchart TB
-    subgraph Sync["Synchronous — tasks run one at a time"]
+    subgraph Sync["Synchronous (tasks run one at a time)"]
         direction LR
-        S1["A1 · 1 min"] --> S2["A2 · 1.5 min"] --> S3["A3 · 1 min"] --> ST["Total: 3.5 min"]
+        S1["A1 (1 min)"] --> S2["A2 (1.5 min)"] --> S3["A3 (1 min)"] --> ST["Total (3.5 min)"]
     end
 
-    subgraph Async["Asynchronous — independent tasks overlap"]
+    subgraph Async["Asynchronous (independent tasks overlap)"]
         direction LR
-        Start["Start together"] --> A1["A1 · 1 min"]
-        Start --> A2["A2 · 1.5 min"]
-        Start --> A3["A3 · 1 min"]
-        A1 --> Done["All complete · about 1.5 min"]
+        Start["Start together"] --> A1["A1 (1 min)"]
+        Start --> A2["A2 (1.5 min)"]
+        Start --> A3["A3 (1 min)"]
+        A1 --> Done["All complete (about 1.5 min)"]
         A2 --> Done
         A3 --> Done
     end
 
-    subgraph Dependent["Asynchronous — dependent tasks still run in order"]
+    subgraph Dependent["Asynchronous (dependent tasks still run in order)"]
         direction LR
-        D1["A1 · 1 min"] --> D2["A2 · 1.5 min"] --> D3["A3 · 1 min"] --> DT["Total: 3.5 min"]
+        D1["A1 (1 min)"] --> D2["A2 (1.5 min)"] --> D3["A3 (1 min)"] --> DT["Total (3.5 min)"]
     end
 ```
 
@@ -120,11 +120,11 @@ await main()                 # top-level await works in Jupyter; use asyncio.run
 
 ```mermaid
 flowchart LR
-    subgraph C["Concurrency — 1 core"]
+    subgraph C["Concurrency (1 core)"]
         direction LR
         c1["T1"] --> c2["T2"] --> c3["T1"] --> c4["T2"]
     end
-    subgraph P["Parallelism — 2 cores"]
+    subgraph P["Parallelism (2 cores)"]
         direction TB
         p1["Core 1: T1 ━━━━━━"]
         p2["Core 2: T2 ━━━━━━"]
