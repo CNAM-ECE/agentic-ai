@@ -1,8 +1,8 @@
-# 11 · Master Conditional Workflows in LangGraph
+# Lesson (11): Master Conditional Workflows in LangGraph
 
 > **Video:** [10:15:27](https://www.youtube.com/watch?v=Zy7EXDONlTY&t=36927s) · **Code:** [`6_Content_Moderation_Workflow.ipynb`](../../src/05-langgraph-workflows/6_Content_Moderation_Workflow.ipynb) · [`7_Review_workflow.ipynb`](../../src/05-langgraph-workflows/7_Review_workflow.ipynb)
 
-A **conditional workflow** is LangGraph's `if / elif / else`. The graph *looks* like a parallel fan-out, but **only one branch runs**, chosen at runtime.
+A **conditional workflow** is LangGraph's `if / elif / else`: The graph *looks* like a parallel fan/out, but **only one branch runs**, chosen at runtime:
 
 | | Parallel ([10](10-parallel-workflows.md)) | Conditional |
 |---|---|---|
@@ -24,11 +24,11 @@ graph.add_conditional_edges("decision_node", router)
 ```
 
 > [!IMPORTANT]
-> The router **returns the name of the next node**. The `Literal[...]` return type is the documented pattern: LangGraph uses it to draw the possible branches when rendering the graph. Alternatively, pass an explicit mapping such as `{"approved": END, "needs_improvement": "optimize"}` (see [12](12-iterative-workflows.md)).
+> The router **returns the name of the next node**: The `Literal[...]` return type is the documented pattern: LangGraph uses it to draw the possible branches when rendering the graph: Alternatively, pass an explicit mapping such as `{"approved": END, "needs_improvement": "optimize"}` (see [12](12-iterative-workflows.md)):
 
 ---
 
-## Lesson 01 · Non-LLM: social-media content moderation
+## Lesson (01): Non/LLM: social/media content moderation
 
 ```mermaid
 flowchart LR
@@ -80,11 +80,11 @@ for n in ["approve_post", "flag_for_review", "reject_post"]:
 | same, `new_user` | `review` | sent to human queue |
 
 > [!TIP]
-> Wiring `analyze_content → END` first, then swapping in the conditional edge, makes it obvious that the three branch nodes are **unreachable** until the router connects them.
+> Wiring `analyze_content → END` first, then swapping in the conditional edge, makes it obvious that the three branch nodes are **unreachable** until the router connects them:
 
 ---
 
-## Lesson 02 · LLM: customer-review auto-reply
+## Lesson (02): LLM: customer/review auto/reply
 
 ```mermaid
 flowchart LR
@@ -141,13 +141,13 @@ graph.add_edge("run_diagnosis", "negative_response")
 graph.add_edge("negative_response", END)
 ```
 
-Negative sample → `diagnosis = {issue_type: "Performance", tone: "frustrated", urgency: "high"}` and a tailored apology.
+Negative sample → `diagnosis = {issue_type: "Performance", tone: "frustrated", urgency: "high"}` and a tailored apology:
 
 > [!NOTE]
-> Use the **structured model** wherever the output drives routing or is consumed as data. Use the **plain model** where you just want prose (thank-you or resolution messages).
+> Use the **structured model** wherever the output drives routing or is consumed as data: Use the **plain model** where you just want prose (thank/you or resolution messages):
 
 ## References
 
-[1] Conditional edges. Available in [LangGraph — Graph API: conditional edges](https://langchain-ai.github.io/langgraph/concepts/low_level/#conditional-edges)
+[1] Conditional edges: Available in [LangGraph : Graph API: conditional edges](https://langchain-ai.github.io/langgraph/concepts/low_level/#conditional-edges)
 
-[2] Routing pattern. Available in [Anthropic — Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+[2] Routing pattern: Available in [Anthropic : Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)

@@ -1,23 +1,23 @@
-# 21 · Implement Human-in-the-Loop (HITL) in Agentic Chatbot using LangGraph
+# Lesson (21): Implement Human/in/the/Loop (HITL) in Agentic Chatbot using LangGraph
 
 > **Video:** [17:50:27](https://www.youtube.com/watch?v=Zy7EXDONlTY&t=64227s) · **Code:** [`10_HITL.ipynb`](../../src/05-langgraph-workflows/10_HITL.ipynb) / [`notebooks/HITL_demo.ipynb`](../../src/06-agentic-chatbot/notebooks/HITL_demo.ipynb) · [`chatbot_without_hitl.py`](../../src/06-agentic-chatbot/chatbot_without_hitl.py) · [`chatbot_with_hitl.py`](../../src/06-agentic-chatbot/chatbot_with_hitl.py) · [`agentic_chatbot_hitl_backend.py`](../../src/06-agentic-chatbot/agentic_chatbot_hitl_backend.py) · [`app_hitl.py`](../../src/06-agentic-chatbot/app_hitl.py) · **Diagrams:** [`21-langgraph-hitl.excalidraw`](../diagrams/21-langgraph-hitl.excalidraw) · [`21-agentic-chatbot-hitl.excalidraw`](../diagrams/21-agentic-chatbot-hitl.excalidraw)
 
 > [!IMPORTANT]
-> **Human-in-the-loop (HITL)** is a design approach where a human takes part at **critical points** of an AI workflow, to supervise, approve, correct or guide it. Think of it as **human checkpoints in the pipeline**, so important decisions are not made autonomously.
+> **Human/in/the/loop (HITL)** is a design approach where a human takes part at **critical points** of an AI workflow, to supervise, approve, correct or guide it: Think of it as **human checkpoints in the pipeline**, so important decisions are not made autonomously:
 
 ## Why
 
 | Reason | Example |
 |---|---|
 | Help the agent finish a task | Agent drafts a LinkedIn post, a human approves it, then it is published |
-| Accountability | Asked for 20 shares, the agent could buy 40. A human checks first |
+| Accountability | Asked for 20 shares, the agent could buy 40: A human checks first |
 | Accuracy | Catches hallucinated or wrong actions |
 | Safety | Money, deletions, sending email |
 | Ethical alignment | Block abusive or sexual content before posting |
 | Better UX | Clear *Approve / Reject* moments (Cursor, Antigravity, ChatGPT all do this) |
 
 > [!TIP]
-> Add HITL **only where it matters**. Web search and weather do not need approval; **buying stock does**.
+> Add HITL **only where it matters**: Web search and weather do not need approval; **buying stock does**:
 
 ### Common HITL patterns
 
@@ -50,9 +50,9 @@ sequenceDiagram
 ```
 
 > [!IMPORTANT]
-> **A checkpointer is mandatory.** The pause is a saved checkpoint, and resuming means loading it by `thread_id` and continuing **from that node** rather than from `START` ([14](14-persistence.md)).
+> **A checkpointer is mandatory:** The pause is a saved checkpoint, and resuming means loading it by `thread_id` and continuing **from that node** rather than from `START` ([14](14-persistence.md)):
 
-## Lesson 01 · Minimal demo: approve before answering
+## Lesson (01): Minimal demo: approve before answering
 
 ```python
 from langgraph.types import interrupt, Command
@@ -78,9 +78,9 @@ answer = input("Approve this question? (y/n): ")
 final = app.invoke(Command(resume={"approved": answer}), config=config)
 ```
 
-## Lesson 02 · The real case: a sensitive tool
+## Lesson (02): The real case: a sensitive tool
 
-**Without HITL** ([`chatbot_without_hitl.py`](../../src/06-agentic-chatbot/chatbot_without_hitl.py)): *"Purchase 10 stock of Apple"* is **executed immediately** with no confirmation.
+**Without HITL** ([`chatbot_without_hitl.py`](../../src/06-agentic-chatbot/chatbot_without_hitl.py)): *"Purchase 10 stock of Apple"* is **executed immediately** with no confirmation:
 
 **With HITL**, the interrupt goes **inside the tool**, not the chat node:
 
@@ -99,7 +99,7 @@ tools = [search_tool, calculator, get_stock_price, get_current_weather, rag_tool
 ```
 
 > [!NOTE]
-> The tool is a **simulation**. A real one would call a brokerage API after approval.
+> The tool is a **simulation**: A real one would call a brokerage API after approval:
 
 CLI loop:
 
@@ -118,26 +118,26 @@ print("Bot:", result["messages"][-1].content)
 | "Purchase 20 stock of Apple" | ⏸ *Approve buying 20 shares of AAPL? (yes/no)* → **yes** → order placed |
 | "Purchase 20 stock of Google" | ⏸ … → **no** → *request was declined* |
 
-## Lesson 03 · Approve / Reject buttons in Streamlit
+## Lesson (03): Approve / Reject buttons in Streamlit
 
 [`app_hitl.py`](../../src/06-agentic-chatbot/app_hitl.py) (UI generated with ChatGPT; backend unchanged) adds:
 
 | Helper | Job |
 |---|---|
 | `get_pending_interrupt(thread_id)` | Read `chatbot.get_state(...)` → `.interrupts` (or `task.interrupts` on older versions) |
-| `sync_pending_interrupt(thread_id)` | Re-show a pending approval after a rerun, refresh or thread switch, since it lives in the **checkpoint** |
+| `sync_pending_interrupt(thread_id)` | Re/show a pending approval after a rerun, refresh or thread switch, since it lives in the **checkpoint** |
 | `resume_hitl_execution("yes" \| "no")` | `chatbot.stream(Command(resume=decision), config=same thread, run_name="hitl_resume_trace")` |
 
-`reset_chat()` also clears `st.session_state["pending_hitl"]`.
+`reset_chat()` also clears `st.session_state["pending_hitl"]`:
 
 > [!TIP]
-> Because the pause is persisted in SQLite, you can **close the browser, come back tomorrow, open the thread, and the Approve / Reject card is still there**.
+> Because the pause is persisted in SQLite, you can **close the browser, come back tomorrow, open the thread, and the Approve / Reject card is still there**:
 
 > [!NOTE]
-> **Exercise:** add a second sensitive tool (send email, delete a Drive file, post to LinkedIn) and guard it with `interrupt()` in the same way.
+> **Exercise:** add a second sensitive tool (send email, delete a Drive file, post to LinkedIn) and guard it with `interrupt()` in the same way:
 
 ## References
 
-[1] `interrupt`, `Command`, patterns. Available in [LangGraph — Human-in-the-loop](https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/)
+[1] `interrupt`, `Command`, patterns: Available in [LangGraph : Human/in/the/loop](https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/)
 
-[2] Approve / edit / review tool calls. Available in [LangGraph — Add human-in-the-loop](https://langchain-ai.github.io/langgraph/how-tos/human_in_the_loop/add-human-in-the-loop/)
+[2] Approve / edit / review tool calls: Available in [LangGraph : Add human/in/the/loop](https://langchain-ai.github.io/langgraph/how-tos/human_in_the_loop/add-human-in-the-loop/)

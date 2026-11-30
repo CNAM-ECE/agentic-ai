@@ -1,8 +1,8 @@
-# 09 · Build Sequential Workflows in LangGraph
+# Lesson (09): Build Sequential Workflows in LangGraph
 
 > **Video:** [08:29:07](https://www.youtube.com/watch?v=Zy7EXDONlTY&t=30547s) · **Code:** [`1_Temperature_Conversion_workflow.ipynb`](../../src/05-langgraph-workflows/1_Temperature_Conversion_workflow.ipynb) · [`2_Simple_QA_LLM_Workflow.ipynb`](../../src/05-langgraph-workflows/2_Simple_QA_LLM_Workflow.ipynb) · [`3_Prompt_Chaining_Workflow.ipynb`](../../src/05-langgraph-workflows/3_Prompt_Chaining_Workflow.ipynb)
 
-A **sequential workflow** runs nodes one after another, with no branches and no loops. It is the simplest graph shape and the best way to learn the syntax.
+A **sequential workflow** runs nodes one after another, with no branches and no loops: It is the simplest graph shape and the best way to learn the syntax:
 
 ## Setup
 
@@ -14,9 +14,9 @@ cp .env.example .env
 ```
 
 > [!NOTE]
-> Notebooks are used here (not `.py`) so the compiled graph can be **rendered inline** as a diagram.
+> Notebooks are used here (not `.py`) so the compiled graph can be **rendered inline** as a diagram:
 
-## The 5-step recipe
+## The 5/step recipe
 
 ```python
 from langgraph.graph import StateGraph, START, END
@@ -42,7 +42,7 @@ Image(workflow.get_graph().draw_mermaid_png())
 
 ---
 
-## Lesson 01 · Non-LLM workflow: temperature conversion
+## Lesson (01): Non/LLM workflow: temperature conversion
 
 ```mermaid
 flowchart LR
@@ -78,9 +78,9 @@ workflow.invoke({"temp_celsius": 28.5})
 ```
 
 > [!TIP]
-> The **node name** string is how edges refer to a node. Keep it identical to the function name so the graph stays easy to read.
+> The **node name** string is how edges refer to a node: Keep it identical to the function name so the graph stays easy to read:
 
-## Lesson 02 · Single LLM call: Q&A
+## Lesson (02): Single LLM call: Q&A
 
 ```mermaid
 flowchart LR
@@ -102,14 +102,14 @@ def llm_qa(state: LLMState) -> LLMState:
     return state
 ```
 
-`invoke({"question": "Who is the creator of Python?"})` → *Guido van Rossum, late 1980s*.
+`invoke({"question": "Who is the creator of Python?"})` → *Guido van Rossum, late 1980s*:
 
 > [!NOTE]
-> Any provider works: swap `ChatOpenAI` for `ChatGroq`, `ChatGoogleGenerativeAI`, OpenRouter, etc. Only the model line changes.
+> Any provider works: swap `ChatOpenAI` for `ChatGroq`, `ChatGoogleGenerativeAI`, OpenRouter, etc: Only the model line changes:
 
-## Lesson 03 · Prompt chaining: blog generator
+## Lesson (03): Prompt chaining: blog generator
 
-One LLM's output becomes the next LLM's input.
+One LLM's output becomes the next LLM's input:
 
 ```mermaid
 flowchart LR
@@ -134,13 +134,13 @@ def create_blog(state: BlogState) -> BlogState:
     return state
 ```
 
-`invoke({"title": "Rise of AI in India"})` returns **all** state keys, so the intermediate `outline` can be inspected as well as the final `content`.
+`invoke({"title": "Rise of AI in India"})` returns **all** state keys, so the intermediate `outline` can be inspected as well as the final `content`:
 
 > [!TIP]
-> **Exercise:** add an `evaluate_blog` node (a third LLM) that scores the blog and writes `state["evaluation"]`. Add the key to `BlogState` and wire `create_blog → evaluate_blog → END`.
+> **Exercise:** add an `evaluate_blog` node (a third LLM) that scores the blog and writes `state["evaluation"]`: Add the key to `BlogState` and wire `create_blog → evaluate_blog → END`:
 
 ## References
 
-[1] Install and first graph. Available in [LangGraph quickstart](https://langchain-ai.github.io/langgraph/)
+[1] Install and first graph: Available in [LangGraph quickstart](https://langchain-ai.github.io/langgraph/)
 
-[2] `StateGraph`, `START`, `END`, `compile`. Available in [LangGraph Graph API](https://langchain-ai.github.io/langgraph/concepts/low_level/)
+[2] `StateGraph`, `START`, `END`, `compile`: Available in [LangGraph Graph API](https://langchain-ai.github.io/langgraph/concepts/low_level/)

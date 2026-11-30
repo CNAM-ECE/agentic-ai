@@ -1,16 +1,16 @@
-# 15 · Streaming Responses in Agentic Chatbot with LangGraph
+# Lesson (15): Streaming Responses in Agentic Chatbot with LangGraph
 
 > **Video:** [13:51:00](https://www.youtube.com/watch?v=Zy7EXDONlTY&t=49860s) · **Code:** [`test.py`](../../src/06-agentic-chatbot/test.py) (terminal) · [`app_simple.py`](../../src/06-agentic-chatbot/app_simple.py) (Streamlit) · compare [`non_stream.py`](../../src/06-agentic-chatbot/non_stream.py)
 
 > [!IMPORTANT]
-> **Streaming** means the model sends tokens **as soon as they are generated**, instead of waiting for the full response. LLMs generate token by token anyway. `invoke()` waits for the last token; `stream()` hands each one over immediately.
+> **Streaming** means the model sends tokens **as soon as they are generated**, instead of waiting for the full response: LLMs generate token by token anyway: `invoke()` waits for the last token; `stream()` hands each one over immediately:
 
 ## Why it matters
 
 | Benefit | Why |
 |---|---|
-| Faster perceived response, **lower drop-off** | Users leave apps that sit silent for 30–60 s |
-| Human-like conversation | Builds trust and keeps users engaged (compare a voice assistant that replies after a minute) |
+| Faster perceived response, **lower drop/off** | Users leave apps that sit silent for 30 to 60 seconds |
+| Human/like conversation | Builds trust and keeps users engaged (compare a voice assistant that replies after a minute) |
 | Multimodal UIs | Show progress while an image or other output is being produced |
 | Long outputs (code, blogs) | The reader starts before generation ends |
 | **Cancel midway, save tokens** | Providers bill per output token, so stopping early costs less |
@@ -18,7 +18,7 @@
 
 ---
 
-## Lesson 01 · `invoke` vs `stream` in the terminal
+## Lesson (01): `invoke` vs `stream` in the terminal
 
 ```python
 from agentic_chatbot_backend import chatbot
@@ -40,15 +40,15 @@ for message_chunk, metadata in chatbot.stream(
 
 | `stream_mode` | Yields |
 |---|---|
-| `"values"` | Full state after each super-step |
+| `"values"` | Full state after each super/step |
 | `"updates"` | Only the delta each node returned |
 | **`"messages"`** | **LLM tokens** as `(AIMessageChunk, metadata)`, used for chat UIs |
 | `"custom"` | Anything a node emits via the stream writer |
 
 > [!TIP]
-> `chatbot.stream(...)` returns a **generator**. Printing it shows `<generator object …>`, so iterate over it. `end=""` + `flush=True` keeps tokens on one line and prints them immediately.
+> `chatbot.stream(...)` returns a **generator**: Printing it shows `<generator object …>`, so iterate over it: `end=""` + `flush=True` keeps tokens on one line and prints them immediately:
 
-## Lesson 02 · Streaming in Streamlit
+## Lesson (02): Streaming in Streamlit
 
 ```python
 with st.chat_message("assistant"):
@@ -64,13 +64,13 @@ with st.chat_message("assistant"):
 st.session_state["message_history"].append({"role": "assistant", "content": ai_message})
 ```
 
-`st.write_stream` consumes the generator, paints tokens as they arrive, and **returns the concatenated string**, which is then saved to `session_state`.
+`st.write_stream` consumes the generator, paints tokens as they arrive, and **returns the concatenated string**, which is then saved to `session_state`:
 
 > [!NOTE]
-> Once tools are added ([19](19-tool-integration.md)), `stream_mode="messages"` also yields `ToolMessage` chunks. Filter with `if isinstance(message_chunk, AIMessage)` so raw tool output does not reach the chat bubble ([`app_thread.py`](../../src/06-agentic-chatbot/app_thread.py) already does this).
+> Once tools are added ([19](19-tool-integration.md)), `stream_mode="messages"` also yields `ToolMessage` chunks: Filter with `if isinstance(message_chunk, AIMessage)` so raw tool output does not reach the chat bubble ([`app_thread.py`](../../src/06-agentic-chatbot/app_thread.py) already does this):
 
 ## References
 
-[1] Stream modes. Available in [LangGraph — Streaming](https://langchain-ai.github.io/langgraph/concepts/streaming/)
+[1] Stream modes: Available in [LangGraph : Streaming](https://langchain-ai.github.io/langgraph/concepts/streaming/)
 
-[2] `st.write_stream`. Available in [Streamlit API](https://docs.streamlit.io/develop/api-reference/write-magic/st.write_stream)
+[2] `st.write_stream`: Available in [Streamlit API](https://docs.streamlit.io/develop/api-reference/write-magic/st.write_stream)

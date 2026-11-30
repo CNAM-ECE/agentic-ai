@@ -1,24 +1,24 @@
-# 20 · Implement RAG in Agentic Chatbot with LangGraph
+# Lesson (20): Implement RAG in Agentic Chatbot with LangGraph
 
 > **Video:** [16:54:17](https://www.youtube.com/watch?v=Zy7EXDONlTY&t=60857s) · **Code:** [`notebooks/rag_demo.ipynb`](../../src/06-agentic-chatbot/notebooks/rag_demo.ipynb) · [`agentic_chatbot_rag_backend.py`](../../src/06-agentic-chatbot/agentic_chatbot_rag_backend.py) · [`app_rag.py`](../../src/06-agentic-chatbot/app_rag.py)
 
 ## Goal
 
-Upload a PDF in the chat box (like ChatGPT's attachment button) and ask questions about it, while the web-search, calculator, stock and weather tools keep working. The demo PDF is the instructor's paper *"Development of Multiple Combined Regression Method for Rainfall Measurement"* ([`notebooks/my_paper.pdf`](../../src/06-agentic-chatbot/notebooks/my_paper.pdf)).
+Upload a PDF in the chat box (like ChatGPT's attachment button) and ask questions about it, while the web/search, calculator, stock and weather tools keep working: The demo PDF is the instructor's paper *"Development of Multiple Combined Regression Method for Rainfall Measurement"* ([`notebooks/my_paper.pdf`](../../src/06-agentic-chatbot/notebooks/my_paper.pdf)):
 
 ## Why RAG
 
 | Problem | How RAG helps |
 |---|---|
-| **Outdated knowledge** (cutoff) | Add fresh documents instead of fine-tuning, which is costly in compute, money and data |
+| **Outdated knowledge** (cutoff) | Add fresh documents instead of fine/tuning, which is costly in compute, money and data |
 | **Private data** | Your papers, policies, inventory are not in any model's training set |
 | **Hallucination** | The model answers *from retrieved text*, not invented facts or URLs |
 
-## From in-context learning to RAG
+## From in/context learning to RAG
 
-**In-context learning:** paste the whole document plus the question into the prompt. This breaks when the document (say 5k tokens) exceeds the model's input limit, and it wastes tokens on irrelevant pages.
+**In/context learning:** paste the whole document plus the question into the prompt: This breaks when the document (say 5k tokens) exceeds the model's input limit, and it wastes tokens on irrelevant pages:
 
-**RAG:** index once, then retrieve only the relevant pieces.
+**RAG:** index once, then retrieve only the relevant pieces:
 
 ```mermaid
 flowchart LR
@@ -33,11 +33,11 @@ flowchart LR
 ```
 
 > [!NOTE]
-> **Chunk overlap** (200) repeats the tail of one chunk at the head of the next, so a sentence cut at a boundary still has its context. `chunk_size` and `k` are tunable hyperparameters. The 15-page paper produced **44 chunks**.
+> **Chunk overlap** (200) repeats the tail of one chunk at the head of the next, so a sentence cut at a boundary still has its context: `chunk_size` and `k` are tunable hyperparameters: The 15/page paper produced **44 chunks**:
 
 ---
 
-## Lesson 01 · Notebook: build the retriever
+## Lesson (01): Notebook: build the retriever
 
 ```python
 from langchain_community.document_loaders import PyPDFLoader
@@ -59,9 +59,9 @@ pip install langchain-community faiss-cpu pypdf langchain-text-splitters langcha
 ```
 
 > [!TIP]
-> FAISS lives on local disk. Weaviate, Chroma and Pinecone are alternatives, including cloud-hosted ones ([Advanced RAG](../../src/07-advanced-rag/) uses Pinecone).
+> FAISS lives on local disk: Weaviate, Chroma and Pinecone are alternatives, including cloud/hosted ones ([Advanced RAG](../../src/07-advanced-rag/) uses Pinecone):
 
-## Lesson 02 · Retriever → tool
+## Lesson (02): Retriever → tool
 
 An agent acts through **tools**, so RAG becomes one more tool next to search / calculator / stock / weather:
 
@@ -81,7 +81,7 @@ tools = [search_tool, calculator, get_stock_price, get_current_weather, rag_tool
 llm_with_tools = llm.bind_tools(tools)
 ```
 
-## Lesson 03 · Backend
+## Lesson (03): Backend
 
 ```python
 def ingest_rag_document(file_path):            # called by the UI on upload
@@ -95,7 +95,7 @@ def get_retriever():
 ```
 
 > [!CAUTION]
-> `allow_dangerous_deserialization=True` unpickles `index.pkl`. Only load an index **your own app wrote**, never one downloaded from elsewhere. For this reason the upstream `faiss_db/` folder was **not** copied into this repo (and `faiss_db/` and `*.pkl` are git-ignored). It is rebuilt on your first upload.
+> `allow_dangerous_deserialization=True` unpickles `index.pkl`: Only load an index **your own app wrote**, never one downloaded from elsewhere: For this reason the upstream `faiss_db/` folder was **not** copied into this repo (and `faiss_db/` and `*.pkl` are git/ignored): It is rebuilt on your first upload:
 
 ### A system prompt that routes tools
 
@@ -116,7 +116,7 @@ def chat_node(state):
     return {"messages": [llm_with_tools.invoke([system_message, *state["messages"]])]}
 ```
 
-## Lesson 04 · Upload in the chat box
+## Lesson (04): Upload in the chat box
 
 ```python
 submission = st.chat_input("Type here", accept_file=True, file_type=["pdf"])
@@ -144,15 +144,15 @@ if submission:
 | "Rainfall measurement based on the uploaded PDF" / "abstract" / "who is Boktiar Ahmed Bappy in the paper?" | `rag_tool` |
 
 > [!NOTE]
-> The LangSmith trace shows the whole path: `chat_node` → `tools_condition` → `rag_tool` → *vector search (4 hits)* → `chat_node` → answer.
+> The LangSmith trace shows the whole path: `chat_node` → `tools_condition` → `rag_tool` → *vector search (4 hits)* → `chat_node` → answer:
 
 > [!WARNING]
-> There is **one global `faiss_db`**, so a new upload replaces the previous index for *every* thread. A production version would key the index by `thread_id` or user.
+> There is **one global `faiss_db`**, so a new upload replaces the previous index for *every* thread: A production version would key the index by `thread_id` or user:
 
 ## References
 
-[1] RAG concepts and tutorial. Available in [LangChain — RAG](https://python.langchain.com/docs/tutorials/rag/)
+[1] RAG concepts and tutorial: Available in [LangChain : RAG](https://python.langchain.com/docs/tutorials/rag/)
 
-[2] FAISS vector store. Available in [LangChain — FAISS integration](https://python.langchain.com/docs/integrations/vectorstores/faiss/)
+[2] FAISS vector store: Available in [LangChain : FAISS integration](https://python.langchain.com/docs/integrations/vectorstores/faiss/)
 
-[3] `st.chat_input(accept_file=...)`. Available in [Streamlit API](https://docs.streamlit.io/develop/api-reference/chat/st.chat_input)
+[3] `st.chat_input(accept_file=...)`: Available in [Streamlit API](https://docs.streamlit.io/develop/api-reference/chat/st.chat_input)
