@@ -27,7 +27,7 @@ gantt
 ```
 
 > [!IMPORTANT]
-> **Asynchronous programming** handles multiple tasks **concurrently without blocking** the program. It is meant for I/O-bound work (network requests, file I/O, DB queries): while one task waits on a slow external event, another runs.
+> **Asynchronous programming** is a programming paradigm that allows code to handle multiple tasks **concurrently without blocking** the program. It is primarilt used for I/O-bound work (network requests, file I/O, DB queries), allowing the program to perform other operations while one task/another runs waits on a slow external events to complete (**no need to wait for execution**).
 
 **Analogy:** one burner and three dishes means cooking them one after another (T1 + T2 + T3). Three burners means all three finish in about max(T1, T2, T3).
 
