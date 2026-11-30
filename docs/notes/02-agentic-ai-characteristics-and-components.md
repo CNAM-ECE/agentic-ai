@@ -6,7 +6,7 @@
 The agent already has access to the company's data (`DSwithBappy` platform docs, salary bands, requirements): It turns the prompt into a **goal** and proposes a plan, asking for confirmation at each risky step:
 
 ```mermaid
-flowchart TB
+flowchart LR
     G(["Goal: hire remote backend engineer, 2–4 yrs"]) --> P1["1 · Draft JD from company docs"]
     P1 -->|"HITL: approve JD?"| P2["2 · Post JD<br/>tools: LinkedIn API, Naukri API"]
     P2 --> P3["3 · Monitor pipeline"]
