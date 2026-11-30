@@ -1,63 +1,57 @@
-# 03 (Asynchronous Programming for AI Agents)
+# Lesson (03): Asynchronous Programming for AI Agents
 
-## The reason of agents need asynchronization
+## (01): Why agents need asynchronous programming
 
-Every orchestrator framework is **async at its core**, although each models orchestration differently:
+Agent frameworks rely on asynchronous execution, although each framework models orchestration in a different way:
 
-| Framework | Orchestration model | Async |
+| Framework | Orchestration model | Async support |
 |---|---|---|
-| **LangGraph** | State machine (graph) | First-class |
+| **LangGraph** | State machine (graph) | Built in |
 | **AutoGen** | Actor model | Core |
-| **CrewAI** | Role-based, process-driven | Supported |
+| **CrewAI** | Role based process | Supported |
 
-A multi-agent system mostly does **I/O-bound** work: LLM calls, web search, scraping, DB queries. Synchronous execution waits for each task to finish before starting the next. Asynchronous execution can overlap **independent** tasks, but tasks with dependencies must still run in order.
+An AI agent often spends time waiting for network calls, web search, scraping, and database queries. Synchronous code waits for one task to finish before starting the next. Asynchronous code can overlap independent tasks, while tasks with dependencies still run in order
 
 ```mermaid
 flowchart TB
-    subgraph Sync["Synchronous (tasks run one at a time)"]
+    subgraph Sync["Synchronous: one task at a time"]
         direction LR
-        S1["A1 (1 min)"] --> S2["A2 (1.5 min)"] --> S3["A3 (1 min)"] --> ST["Total (3.5 min)"]
+        S1["Weather: 4 sec"] --> S2["News: 2 sec"] --> S3["Total: 6 sec"]
     end
 
-    subgraph Async["Asynchronous (independent tasks overlap)"]
+    subgraph Async["Asynchronous: independent tasks overlap"]
         direction LR
-        Start["Start together"] --> A1["A1 (1 min)"]
-        Start --> A2["A2 (1.5 min)"]
-        Start --> A3["A3 (1 min)"]
-        A1 --> Done["All complete (about 1.5 min)"]
+        Start["Start both"] --> A1["Weather: 4 sec"]
+        Start --> A2["News: 2 sec"]
+        A1 --> Done["Both complete: about 4 sec"]
         A2 --> Done
-        A3 --> Done
     end
 
-    subgraph Dependent["Asynchronous (dependent tasks still run in order)"]
+    subgraph EventLoop["Event loop while tasks wait"]
         direction LR
-        D1["A1 (1 min)"] --> D2["A2 (1.5 min)"] --> D3["A3 (1 min)"] --> DT["Total (3.5 min)"]
+        Request["Weather request"] --> Wait["Await response"] --> Other["Run news task"] --> Resume["Resume weather task"]
     end
 ```
 
 > [!IMPORTANT]
-> **Asynchronous programming** is a programming paradigm that allows code to handle multiple tasks **concurrently without blocking** the program. It is primarilt used for I/O-bound work (network requests, file I/O, DB queries), allowing the program to perform other operations while one task/another runs waits on a slow external events to complete (**no need to wait for execution**).
+> **Asynchronous programming** lets a program manage multiple tasks without blocking while one task waits for an external event. It is especially useful for network requests, file access, and database queries. During a wait, the program can make progress on other work
 
-**Analogy:** one burner and three dishes means cooking them one after another (T1 + T2 + T3). Three burners means all three finish in about max(T1, T2, T3).
+**Analogy:** One burner and three dishes means cooking one after another: T1 + T2 + T3. Three burners let all three cook at once, so the total time is about max(T1, T2, T3)
 
----
-
-## Subroutine vs coroutine
+## (02): Subroutines and coroutines
 
 | | Subroutine (`def`) | Coroutine (`async def`) |
 |---|---|---|
-| Call behaviour | Caller **blocks** until it returns | Can **suspend** at `await`, handing control back to the event loop |
-| While waiting on I/O | CPU idles | Event loop runs other coroutines |
-| Sleep / wait | `time.sleep()` | `await asyncio.sleep()` |
+| Call behavior | The caller waits until the function returns | The function can pause at `await` and return control to the event loop |
+| During I/O wait | The thread does no useful work | The event loop can run other coroutines |
+| Sleep | `time.sleep()` | `await asyncio.sleep()` |
 
 > [!TIP]
-> Step through the synchronous version on [Python Tutor](https://pythontutor.com) to *see* the interpreter wait inside each function before moving on. (`time` cannot be imported there, so drop the sleeps.)
+> Step through the synchronous example on [Python Tutor](https://pythontutor.com) to see how each function runs before the next one starts. The site does not support importing `time`, so remove the sleep calls
 
----
+## (03): Synchronous and asynchronous examples
 
-## Code
-
-**Synchronous:** about 6 s (4 + 2).
+**Synchronous:** about 6 seconds (4 + 2)
 
 ```python
 import time
@@ -81,14 +75,14 @@ def main():
 main()
 ```
 
-**Asynchronous:** about 4 s, which is max(4, 2).
+**Asynchronous:** about 4 seconds, which is max(4, 2)
 
 ```python
 import asyncio, time
 
 async def fetch_weather():
     print("Fetching weather data...")
-    await asyncio.sleep(4)   # NOT time.sleep — that would block the loop
+    await asyncio.sleep(4)   # NOT time.sleep, which would block the loop
     print("Weather data fetched.")
 
 async def fetch_news():
@@ -101,41 +95,40 @@ async def main():
     await asyncio.gather(fetch_weather(), fetch_news())
     print(f"Total time taken: {time.time() - start} seconds")
 
-await main()                 # top-level await works in Jupyter; use asyncio.run(main()) in a .py file
+await main()                 # top level await works in Jupyter
+                             # use asyncio.run(main()) in a Python file
 ```
 
 > [!WARNING]
-> Calling `time.sleep()` (or any blocking client) inside an `async def` **freezes the whole event loop**, which removes the benefit. Use async-native calls such as `asyncio.sleep`, `httpx.AsyncClient` and `llm.ainvoke`.
+> Calling `time.sleep()` or another blocking client inside `async def` freezes the event loop and removes the benefit. Use async native calls such as `asyncio.sleep`, `httpx.AsyncClient`, and `llm.ainvoke`
 
----
-
-## Concurrency vs parallelism
+## (04): Concurrency and parallelism
 
 | | Concurrency | Parallelism |
 |---|---|---|
-| Definition | Managing multiple tasks whose lifetimes **overlap** | Running tasks **simultaneously** on multiple threads / processes |
-| Hardware | Can be a single core (context switching) | Multiple cores |
-| Python tool | `asyncio` | `multiprocessing`, `concurrent.futures` |
-| Best for | I/O-bound | CPU-bound |
+| Definition | Managing tasks whose lifetimes overlap | Running tasks at the same time on multiple threads or processes |
+| Hardware | Can use one core through context switching | Uses multiple cores |
+| Python tools | `asyncio` | `multiprocessing`, `concurrent.futures` |
+| Best for | I/O bound work | CPU bound work |
 
 ```mermaid
 flowchart LR
-    subgraph C["Concurrency (1 core)"]
+    subgraph C["Concurrency: one core"]
         direction LR
         c1["T1"] --> c2["T2"] --> c3["T1"] --> c4["T2"]
     end
-    subgraph P["Parallelism (2 cores)"]
+    subgraph P["Parallelism: two cores"]
         direction TB
-        p1["Core 1: T1 ━━━━━━"]
-        p2["Core 2: T2 ━━━━━━"]
+        p1["Core 1: T1"]
+        p2["Core 2: T2"]
     end
 ```
 
 > [!NOTE]
-> You rarely write `asyncio` by hand when using LangGraph / AutoGen / CrewAI, because the framework does it. The syntax (`async def`, `await`, `ainvoke`, `astream`) still shows up everywhere, so it has to be readable.
+> LangGraph, AutoGen, and CrewAI usually handle `asyncio` for you. The syntax still appears throughout agent code, so it is important to understand `async def`, `await`, `ainvoke`, and `astream`
 
-## References
+## (05): References
 
-[1] Event loop, tasks, `gather`. Available in [Python docs — asyncio](https://docs.python.org/3/library/asyncio.html)
+[1] Event loop, tasks, and `gather`: [Python asyncio documentation](https://docs.python.org/3/library/asyncio.html)
 
-[2] Async invocation and streaming of graphs. Available in [LangGraph docs](https://langchain-ai.github.io/langgraph/)
+[2] Async invocation and graph streaming: [LangGraph documentation](https://langchain-ai.github.io/langgraph/)
