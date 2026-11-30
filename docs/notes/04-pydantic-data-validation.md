@@ -1,31 +1,31 @@
-# 04 · Pydantic for AI Agents — Data Validation
+# Lesson (04): Pydantic for AI Agents : Data Validation
 
 > **Video:** [02:06:23](https://www.youtube.com/watch?v=Zy7EXDONlTY&t=7583s) · **Code:** [`src/02-pydantic/pydantic_for_agents.ipynb`](../../src/02-pydantic/pydantic_for_agents.ipynb)
 
 ## Why Pydantic
 
 > [!IMPORTANT]
-> **Pydantic** is the most widely used data-validation and settings library for Python. It uses **type hints** to define schemas, then validates, parses and coerces data at runtime. Its core is written in **Rust**.
+> **Pydantic** is the most widely used data/validation and settings library for Python: It uses **type hints** to define schemas, then validates, parses and coerces data at runtime: Its core is written in **Rust**:
 
-In agents, LLMs produce **unstructured** text. Pydantic schemas are how you get **structured, typed output** (`llm.with_structured_output(Model)`), define **tool argument schemas**, and type the **graph state**.
+In agents, LLMs produce **unstructured** text: Pydantic schemas are how you get **structured, typed output** (`llm.with_structured_output(Model)`), define **tool argument schemas**, and type the **graph state**:
 
 | Feature | What it gives you |
 |---|---|
 | Validation & parsing | Rules declared once on the model, enforced everywhere |
-| Type-hint integration | Schema = annotated class, no hand-written `if type(x) == …` |
+| Type/hint integration | Schema = annotated class, no hand/written `if type(x) == …` |
 | Fast | Rust core |
 | Strict / lax modes | Lax coerces `"25"` → `25`; strict rejects it |
 | Clear errors | `ValidationError` names the field and the reason |
 | JSON Schema | `Model.model_json_schema()` for docs, tool specs, other languages |
 
 > [!TIP]
-> Use **Pydantic v2** (`>=2.0`). v1 is legacy and the API differs (`.dict()` vs `.model_dump()`). `EmailStr` additionally needs `pip install "pydantic[email]"`.
+> Use **Pydantic v2** (`>=2.0`): v1 is legacy and the API differs (`.dict()` vs `.model_dump()`): `EmailStr` additionally needs `pip install "pydantic[email]"`:
 
 ---
 
 ## The problem without it
 
-Python is dynamically typed, so `add_patient_data("Bappy", "25")` happily stores age as a **string**. A later `WHERE age > 25` silently skips that patient. Guarding by hand looks like this:
+Python is dynamically typed, so `add_patient_data("Bappy", "25")` happily stores age as a **string**: A later `WHERE age > 25` silently skips that patient: Guarding by hand looks like this:
 
 ```python
 def add_patient_data(name: str, age: int):
@@ -38,9 +38,9 @@ def add_patient_data(name: str, age: int):
         raise TypeError("Name should be str and age should be int.")
 ```
 
-…and it has to be **copied into every function** (`update_patient_data`, …) and extended for every new rule. That does not scale.
+…and it has to be **copied into every function** (`update_patient_data`, …) and extended for every new rule: That does not scale:
 
-## The 3-step Pydantic pattern
+## The 3/step Pydantic pattern
 
 ```mermaid
 flowchart LR
@@ -65,7 +65,7 @@ patient = PatientData(**raw)           # 2 · validate (lax mode coerces "25" �
 add_patient_data(patient)              # 3 · pass the validated object
 ```
 
-`"age": "seventy"` → `ValidationError: Input should be a valid integer`.
+`"age": "seventy"` → `ValidationError: Input should be a valid integer`:
 
 ---
 
@@ -75,11 +75,11 @@ add_patient_data(patient)              # 3 · pass the validated object
 |---|---|---|
 | Collections | `allergies: List[str]`, `contact_info: Dict[str, str]` | From `typing`; inner types are validated too |
 | Optional / default | `allergies: Optional[List[str]] = None`, `married: bool = False` | Without a default, the field is **required** |
-| Built-in validators | `email: EmailStr`, `linkedin_url: AnyUrl` | `"bappygmail.com"` → *not a valid email* |
+| Built/in validators | `email: EmailStr`, `linkedin_url: AnyUrl` | `"bappygmail.com"` → *not a valid email* |
 | Constraints | `name: str = Field(max_length=50)`, `age: int = Field(gt=0, lt=100)`, `Field(max_length=5)` on lists | |
 | Metadata | `Annotated[str, Field(title=..., description=..., examples=[...])]` | The description doubles as **LLM guidance** in structured output |
 | Strict mode | `Annotated[float, Field(strict=True)]` | `"70.5"` is now rejected |
-| Field validator | `@field_validator("email")` + `@classmethod` | Custom single-field rules **and transforms** |
+| Field validator | `@field_validator("email")` + `@classmethod` | Custom single/field rules **and transforms** |
 | Model validator | `@model_validator(mode="after")` | Rules across **several fields** |
 | Computed field | `@computed_field` + `@property` | Derived values (BMI) included in dumps |
 | Nested models | `address: Address` | Access with `patient.address.city` |
@@ -87,7 +87,7 @@ add_patient_data(patient)              # 3 · pass the validated object
 
 ### Field validator: domain check and transform
 
-Only HDFC / ICICI employees get the partner-bank discount, so the email domain is validated. Names are also normalised to upper case.
+Only HDFC / ICICI employees get the partner/bank discount, so the email domain is validated: Names are also normalised to upper case:
 
 ```python
 from pydantic import BaseModel, EmailStr, field_validator
@@ -109,7 +109,7 @@ class PatientData(BaseModel):
         return value.upper()
 ```
 
-### Model validator: cross-field rule
+### Model validator: cross/field rule
 
 ```python
 from pydantic import model_validator
@@ -162,10 +162,10 @@ p.model_dump_json()     # JSON string
 ```
 
 > [!NOTE]
-> Where this shows up later: **structured output** (writer / critic agents in [06](06-langchain-multi-agent.md)), **graph state schemas** ([08](08-langgraph-core-components.md)), **routing decisions** such as sentiment and grading ([11](11-conditional-workflows.md)), and **tool input schemas** ([19](19-tool-integration.md)).
+> Where this shows up later: **structured output** (writer / critic agents in [06](06-langchain-multi-agent.md)), **graph state schemas** ([08](08-langgraph-core-components.md)), **routing decisions** such as sentiment and grading ([11](11-conditional-workflows.md)), and **tool input schemas** ([19](19-tool-integration.md)):
 
 ## References
 
-[1] Models, fields, validators, serialization. Available in [Pydantic v2 docs](https://docs.pydantic.dev/latest/)
+[1] Models, fields, validators, serialization: Available in [Pydantic v2 docs](https://docs.pydantic.dev/latest/)
 
-[2] `with_structured_output` with Pydantic models. Available in [LangChain — structured output](https://python.langchain.com/docs/concepts/structured_outputs/)
+[2] `with_structured_output` with Pydantic models: Available in [LangChain : structured output](https://python.langchain.com/docs/concepts/structured_outputs/)

@@ -1,8 +1,8 @@
-# 10 · Implement Parallel Workflows in LangGraph
+# Lesson (10): Implement Parallel Workflows in LangGraph
 
 > **Video:** [09:19:04](https://www.youtube.com/watch?v=Zy7EXDONlTY&t=33544s) · **Code:** [`4_Employee_analytics_Workflow.ipynb`](../../src/05-langgraph-workflows/4_Employee_analytics_Workflow.ipynb) · [`5_Essay_workflow.ipynb`](../../src/05-langgraph-workflows/5_Essay_workflow.ipynb)
 
-In a **parallel workflow**, independent nodes run in the **same super-step** instead of waiting for each other. You get it by adding several edges **from the same source** (fan-out) and several edges **into the same target** (fan-in).
+In a **parallel workflow**, independent nodes run in the **same super/step** instead of waiting for each other: You get it by adding several edges **from the same source** (fan/out) and several edges **into the same target** (fan/in):
 
 | | Sequential | Parallel |
 |---|---|---|
@@ -12,7 +12,7 @@ In a **parallel workflow**, independent nodes run in the **same super-step** ins
 
 ---
 
-## Lesson 01 · Non-LLM: employee analytics
+## Lesson (01): Non/LLM: employee analytics
 
 ```mermaid
 flowchart LR
@@ -70,14 +70,14 @@ Use an Annotated key to handle multiple values.
 ```
 
 > [!IMPORTANT]
-> In one super-step, three nodes each sent back `employee_name`, `monthly_salary`, … and LangGraph cannot tell which write should win. **Fix:** parallel nodes return a dict containing **only the keys they actually update**. If several branches *must* write the same key, give that key a **reducer** (next lesson).
+> In one super/step, three nodes each sent back `employee_name`, `monthly_salary`, … and LangGraph cannot tell which write should win: **Fix:** parallel nodes return a dict containing **only the keys they actually update**: If several branches *must* write the same key, give that key a **reducer** (next lesson):
 
 > [!TIP]
-> In Jupyter, just evaluating `workflow` on its own renders the graph. `draw_mermaid_png()` is no longer needed.
+> In Jupyter, just evaluating `workflow` on its own renders the graph: `draw_mermaid_png()` is no longer needed:
 
 ---
 
-## Lesson 02 · LLM: UPSC-style essay evaluator
+## Lesson (02): LLM: UPSC/style essay evaluator
 
 ```mermaid
 flowchart LR
@@ -87,7 +87,7 @@ flowchart LR
 
 ### Structured output with Pydantic
 
-Each evaluator must reliably return **exactly** `feedback` and `score`, and free text cannot guarantee that. Bind a schema:
+Each evaluator must reliably return **exactly** `feedback` and `score`, and free text cannot guarantee that: Bind a schema:
 
 ```python
 from pydantic import BaseModel, Field
@@ -134,13 +134,13 @@ def final_evaluation(state: EssayState):
     return {"overall_feedback": overall, "avg_score": sum(scores) / len(scores)}
 ```
 
-With plain `list[int]` (no reducer), each branch would **replace** the list and two of the three scores would be lost.
+With plain `list[int]` (no reducer), each branch would **replace** the list and two of the three scores would be lost:
 
 > [!NOTE]
-> Two tools introduced in this lesson: **Pydantic** for *structured LLM output* ([04](04-pydantic-data-validation.md)), and **reducers** for *safe concurrent writes* ([08](08-langgraph-core-components.md)).
+> Two tools introduced in this lesson: **Pydantic** for *structured LLM output* ([04](04-pydantic-data-validation.md)), and **reducers** for *safe concurrent writes* ([08](08-langgraph-core-components.md)):
 
 ## References
 
-[1] Fan-out / fan-in and reducers. Available in [LangGraph — Branching](https://langchain-ai.github.io/langgraph/how-tos/branching/)
+[1] Fan/out / fan/in and reducers: Available in [LangGraph : Branching](https://langchain-ai.github.io/langgraph/how-tos/branching/)
 
-[2] `with_structured_output`. Available in [LangChain — Structured outputs](https://python.langchain.com/docs/concepts/structured_outputs/)
+[2] `with_structured_output`: Available in [LangChain : Structured outputs](https://python.langchain.com/docs/concepts/structured_outputs/)

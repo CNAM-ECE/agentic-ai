@@ -1,14 +1,14 @@
-# 16 · How to Add Chat Threading in Agentic Chatbot using LangGraph
+# Lesson (16): How to Add Chat Threading in Agentic Chatbot using LangGraph
 
 > **Video:** [14:10:02](https://www.youtube.com/watch?v=Zy7EXDONlTY&t=51002s) · **Code:** [`app_thread.py`](../../src/06-agentic-chatbot/app_thread.py) (backend unchanged: [`agentic_chatbot_backend.py`](../../src/06-agentic-chatbot/agentic_chatbot_backend.py))
 
-## Goal: a ChatGPT-style sidebar
+## Goal: a ChatGPT/style sidebar
 
-Until now every message went to a hard-coded `thread_id = "thread-1"`. This chapter adds:
+Until now every message went to a hard/coded `thread_id = "thread-1"`: This chapter adds:
 
-* **New Chat**: start a fresh thread with a new UUID.
-* **My Conversations**: list every thread, newest first.
-* **Resume**: click a thread to reload its history from the **LangGraph checkpointer** and continue it.
+* **New Chat**: start a fresh thread with a new UUID:
+* **My Conversations**: list every thread, newest first:
+* **Resume**: click a thread to reload its history from the **LangGraph checkpointer** and continue it:
 
 ```mermaid
 flowchart LR
@@ -24,11 +24,11 @@ flowchart LR
 ```
 
 > [!IMPORTANT]
-> **The backend does not change.** Threading is just *which* `thread_id` the UI sends in `config`. The checkpointer already keeps threads apart ([14](14-persistence.md)).
+> **The backend does not change:** Threading is just *which* `thread_id` the UI sends in `config`: The checkpointer already keeps threads apart ([14](14-persistence.md)):
 
 ---
 
-## Lesson 01 · Utilities
+## Lesson (01): Utilities
 
 ```python
 import uuid
@@ -50,7 +50,7 @@ def load_conversation(thread_id):                  # read history back from Lang
     return state.values.get("messages", [])
 ```
 
-## Lesson 02 · Session-state bootstrapping
+## Lesson (02): Session/state bootstrapping
 
 ```python
 if "message_history" not in st.session_state: st.session_state["message_history"] = []
@@ -59,7 +59,7 @@ if "chat_threads"    not in st.session_state: st.session_state["chat_threads"] =
 add_thread(st.session_state["thread_id"])
 ```
 
-## Lesson 03 · Sidebar
+## Lesson (03): Sidebar
 
 ```python
 st.sidebar.title("My Conversations")
@@ -82,9 +82,9 @@ for thread_id in st.session_state["chat_threads"][::-1]:          # newest first
 ```
 
 > [!NOTE]
-> `[::-1]` is needed because new threads are **appended** to the end of the list, but the UI should show the most recent chat on top.
+> `[::-1]` is needed because new threads are **appended** to the end of the list, but the UI should show the most recent chat on top:
 
-## Lesson 04 · Chat with the *current* thread
+## Lesson (04): Chat with the *current* thread
 
 ```python
 CONFIG = {"configurable": {"thread_id": st.session_state["thread_id"]}}   # dynamic, not hard-coded
@@ -104,16 +104,16 @@ with st.chat_message("assistant"):
 |---|---|---|---|
 | A | "My name is Bappy" · "I love cricket" | "What is my favourite sport?" | Cricket |
 | B (New Chat) | "My name is Alex" · "I love football" | "What is my name?" | Alex |
-| back to A | — | "Show hello world" | Python code (A was about Python) |
+| back to A | : | "Show hello world" | Python code (A was about Python) |
 
 > [!TIP]
-> **Improvement:** show a readable **title** instead of the UUID, e.g. ask the LLM to summarise the first user message into 3–5 words, as ChatGPT does.
+> **Improvement:** show a readable **title** instead of the UUID, for example: ask the LLM to summarise the first user message into three to five words, as ChatGPT does:
 
 > [!WARNING]
-> Threads still live in `MemorySaver` (RAM), and `chat_threads` lives in Streamlit's session. **Restart the app and all of it is gone.** Fixed in [17](17-database-persistence.md).
+> Threads still live in `MemorySaver` (RAM), and `chat_threads` lives in Streamlit's session: **Restart the app and all of it is gone:** Fixed in [17](17-database-persistence.md):
 
 ## References
 
-[1] Threads and `get_state`. Available in [LangGraph — Persistence: threads](https://langchain-ai.github.io/langgraph/concepts/persistence/#threads)
+[1] Threads and `get_state`: Available in [LangGraph : Persistence: threads](https://langchain-ai.github.io/langgraph/concepts/persistence/#threads)
 
-[2] `st.sidebar`, `st.rerun`. Available in [Streamlit API reference](https://docs.streamlit.io/develop/api-reference)
+[2] `st.sidebar`, `st.rerun`: Available in [Streamlit API reference](https://docs.streamlit.io/develop/api-reference)

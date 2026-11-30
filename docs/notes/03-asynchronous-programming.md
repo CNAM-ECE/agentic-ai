@@ -10,7 +10,7 @@ Agent frameworks rely on asynchronous execution, although each framework models 
 | **AutoGen** | Actor model | Core |
 | **CrewAI** | Role based process | Supported |
 
-An AI agent often spends time waiting for network calls, web search, scraping, and database queries. Synchronous code waits for one task to finish before starting the next. Asynchronous code can overlap independent tasks, while tasks with dependencies still run in order
+An AI agent often spends time waiting for network calls, web search, scraping, and database queries: Synchronous code waits for one task to finish before starting the next: Asynchronous code can overlap independent tasks, while tasks with dependencies still run in order
 
 ```mermaid
 flowchart TB
@@ -34,9 +34,9 @@ flowchart TB
 ```
 
 > [!IMPORTANT]
-> **Asynchronous programming** lets a program manage multiple tasks without blocking while one task waits for an external event. It is especially useful for network requests, file access, and database queries. During a wait, the program can make progress on other work
+> **Asynchronous programming** lets a program manage multiple tasks without blocking while one task waits for an external event: It is especially useful for network requests, file access, and database queries: During a wait, the program can make progress on other work
 
-**Analogy:** One burner and three dishes means cooking one after another: T1 + T2 + T3. Three burners let all three cook at once, so the total time is about max(T1, T2, T3)
+**Analogy:** One burner and three dishes means cooking one after another: T1 + T2 + T3: Three burners let all three cook at once, so the total time is about max(T1, T2, T3)
 
 ## (02): Subroutines and coroutines
 
@@ -47,7 +47,7 @@ flowchart TB
 | Sleep | `time.sleep()` | `await asyncio.sleep()` |
 
 > [!TIP]
-> Step through the synchronous example on [Python Tutor](https://pythontutor.com) to see how each function runs before the next one starts. The site does not support importing `time`, so remove the sleep calls
+> Step through the synchronous example on [Python Tutor](https://pythontutor.com) to see how each function runs before the next one starts: The site does not support importing `time`, so remove the sleep calls
 
 ## (03): Synchronous and asynchronous examples
 
@@ -100,7 +100,7 @@ await main()                 # top level await works in Jupyter
 ```
 
 > [!WARNING]
-> Calling `time.sleep()` or another blocking client inside `async def` freezes the event loop and removes the benefit. Use async native calls such as `asyncio.sleep`, `httpx.AsyncClient`, and `llm.ainvoke`
+> Calling `time.sleep()` or another blocking client inside `async def` freezes the event loop and removes the benefit: Use async native calls such as `asyncio.sleep`, `httpx.AsyncClient`, and `llm.ainvoke`
 
 ## (04): Concurrency and parallelism
 
@@ -125,7 +125,7 @@ flowchart LR
 ```
 
 > [!NOTE]
-> LangGraph, AutoGen, and CrewAI usually handle `asyncio` for you. The syntax still appears throughout agent code, so it is important to understand `async def`, `await`, `ainvoke`, and `astream`
+> LangGraph, AutoGen, and CrewAI usually handle `asyncio` for you: The syntax still appears throughout agent code, so it is important to understand `async def`, `await`, `ainvoke`, and `astream`
 
 ## (05): References
 

@@ -1,9 +1,9 @@
-# 08 · Understanding LangGraph Core Components
+# Lesson (08): Understanding LangGraph Core Components
 
 > **Video:** [07:44:43](https://www.youtube.com/watch?v=Zy7EXDONlTY&t=27883s) · **Code:** concept session; applied from [09](09-sequential-workflows.md) on in [`src/05-langgraph-workflows/`](../../src/05-langgraph-workflows/) · **Diagram:** [`08-12-langgraph-workflows.excalidraw`](../diagrams/08-12-langgraph-workflows.excalidraw)
 
 > [!IMPORTANT]
-> **LangGraph** is an orchestration framework for **intelligent, stateful, multi-step LLM workflows**. It models your logic as a **graph of nodes (tasks) and edges (routing)** rather than a linear chain, which enables **parallelism, loops, branching, memory and resumability**.
+> **LangGraph** is an orchestration framework for **intelligent, stateful, multi/step LLM workflows**: It models your logic as a **graph of nodes (tasks) and edges (routing)** rather than a linear chain, which enables **parallelism, loops, branching, memory and resumability**:
 
 | Capability | Meaning |
 |---|---|
@@ -17,9 +17,9 @@
 
 ## LLM workflows: five common patterns
 
-An **LLM workflow** is a step-by-step process where each step does a distinct task (prompting, reasoning, tool calling, memory access, decision). If there is no LLM call, it is not an LLM workflow.
+An **LLM workflow** is a step/by/step process where each step does a distinct task (prompting, reasoning, tool calling, memory access, decision): If there is no LLM call, it is not an LLM workflow:
 
-### 1 · Prompt chaining (sequential)
+### (1): Prompt chaining (sequential)
 
 ```mermaid
 flowchart LR
@@ -28,7 +28,7 @@ flowchart LR
     G -->|yes| L2["LLM: review"] --> L3["LLM: write to file"] --> O([output])
 ```
 
-### 2 · Routing
+### (2): Routing
 
 ```mermaid
 flowchart LR
@@ -39,9 +39,9 @@ flowchart LR
     A & B & C --> O([answer])
 ```
 
-### 3 · Parallelization
+### (3): Parallelization
 
-Independent checks run concurrently, then get aggregated (example: YouTube upload moderation).
+Independent checks run concurrently, then get aggregated (example: YouTube upload moderation):
 
 ```mermaid
 flowchart LR
@@ -49,11 +49,11 @@ flowchart LR
     A & B & C --> AG["Aggregator<br/>avg ≥ threshold?"] --> O([publish / reject])
 ```
 
-### 4 · Orchestrator–workers
+### (4): Orchestrator:workers
 
-Looks like parallelization, but **an orchestrator LLM decides at runtime** which workers (one, some or all) get which sub-task, and a synthesizer merges the results.
+Looks like parallelization, but **an orchestrator LLM decides at runtime** which workers (one, some or all) get which sub/task, and a synthesizer merges the results:
 
-### 5 · Evaluator–optimizer
+### (5): Evaluator:optimizer
 
 ```mermaid
 flowchart LR
@@ -62,13 +62,13 @@ flowchart LR
     EV -->|accept| O([output])
 ```
 
-Example: generate a JD, then have it critiqued and regenerated until it is accepted.
+Example: generate a JD, then have it critiqued and regenerated until it is accepted:
 
 ---
 
 ## Graph, nodes, edges: the UPSC essay evaluator
 
-**Problem:** generate a UPSC-style essay topic, collect the student's essay, evaluate it **in parallel** on *depth of analysis*, *language quality* and *clarity of thought*, aggregate the scores, then either congratulate or give feedback (and allow resubmission).
+**Problem:** generate a UPSC/style essay topic, collect the student's essay, evaluate it **in parallel** on *depth of analysis*, *language quality* and *clarity of thought*, aggregate the scores, then either congratulate or give feedback (and allow resubmission):
 
 ```mermaid
 flowchart TB
@@ -83,10 +83,10 @@ flowchart TB
 |---|---|---|
 | **Graph** | The whole workflow | The diagram above |
 | **Node** | One task, written as a **plain Python function** | `generate_topic`, `eval_depth`, … |
-| **Edge** | Which node runs after which (routing) | `write_essay → eval_*` fan-out, conditional exit |
+| **Edge** | Which node runs after which (routing) | `write_essay → eval_*` fan/out, conditional exit |
 
 > [!TIP]
-> Recipe: **goal → break into tasks → each task becomes a node → connect with edges.**
+> Recipe: **goal → break into tasks → each task becomes a node → connect with edges:**
 
 ---
 
@@ -106,13 +106,13 @@ class EssayState(TypedDict):
     evaluation_round: int
 ```
 
-* Defined up front with a **`TypedDict`** or a **Pydantic** model (see [04](04-pydantic-data-validation.md)).
-* **Every node receives the state and returns a partial update.** State is shared and **mutable**, and saved after each step.
+* Defined up front with a **`TypedDict`** or a **Pydantic** model (see [04](04-pydantic-data-validation.md)):
+* **Every node receives the state and returns a partial update:** State is shared and **mutable**, and saved after each step:
 
 ## Reducers: *how* updates are applied
 
 > [!IMPORTANT]
-> A **reducer** defines how a node's update is applied to a state key: **replace** (the default), **add / append**, or **merge**.
+> A **reducer** defines how a node's update is applied to a state key: **replace** (the default), **add / append**, or **merge**:
 
 | Scenario | Reducer | Why |
 |---|---|---|
@@ -134,7 +134,7 @@ class EssayState(TypedDict):
 
 ## Execution model: Google Pregel
 
-LangGraph executes graphs with the **Pregel** model (Google's system for large-scale graph processing) in **super-steps**:
+LangGraph executes graphs with the **Pregel** model (Google's system for large/scale graph processing) in **super/steps**:
 
 ```mermaid
 flowchart LR
@@ -145,12 +145,12 @@ flowchart LR
 ```
 
 > [!NOTE]
-> Nodes that become active in the **same super-step run in parallel**. This is how the three `eval_*` nodes execute together, and why parallel branches need reducers when they write the same key.
+> Nodes that become active in the **same super/step run in parallel**: This is how the three `eval_*` nodes execute together, and why parallel branches need reducers when they write the same key:
 
 ## References
 
-[1] The five workflow patterns. Available in [Anthropic — Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+[1] The five workflow patterns: Available in [Anthropic : Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
 
-[2] State, reducers, super-steps. Available in [LangGraph — Graph API concepts](https://langchain-ai.github.io/langgraph/concepts/low_level/)
+[2] State, reducers, super/steps: Available in [LangGraph : Graph API concepts](https://langchain-ai.github.io/langgraph/concepts/low_level/)
 
-[3] Pregel. Available in [Malewicz et al., 2010 — Pregel: a system for large-scale graph processing](https://research.google/pubs/pregel-a-system-for-large-scale-graph-processing/)
+[3] Pregel: Available in [Malewicz et al:, 2010 : Pregel: a system for large/scale graph processing](https://research.google/pubs/pregel-a-system-for-large-scale-graph-processing/)

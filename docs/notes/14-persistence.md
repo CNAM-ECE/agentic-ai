@@ -1,13 +1,13 @@
-# 14 · Why Persistence is Required in LangGraph
+# Lesson (14): Why Persistence is Required in LangGraph
 
 > **Video:** [12:43:49](https://www.youtube.com/watch?v=Zy7EXDONlTY&t=45829s) · **Code:** [`9_Persistence.ipynb`](../../src/05-langgraph-workflows/9_Persistence.ipynb) · **Diagram:** [`14-langgraph-persistence.excalidraw`](../diagrams/14-langgraph-persistence.excalidraw)
 
 > [!IMPORTANT]
-> **Persistence** is LangGraph's built-in layer that **automatically saves and restores graph state over time**. A **checkpointer** captures a **snapshot of state at every super-step** and files the snapshots under unique, retrievable **threads**.
+> **Persistence** is LangGraph's built/in layer that **automatically saves and restores graph state over time**: A **checkpointer** captures a **snapshot of state at every super/step** and files the snapshots under unique, retrievable **threads**:
 
 ## The problem
 
-A graph's state lives from `START` to `END`. When the run ends, state is gone, so the next `invoke` cannot know what happened before. Persistence writes state to a store:
+A graph's state lives from `START` to `END`: When the run ends, state is gone, so the next `invoke` cannot know what happened before: Persistence writes state to a store:
 
 | Store | Class | Lifetime |
 |---|---|---|
@@ -16,9 +16,9 @@ A graph's state lives from `START` to `END`. When the run ends, state is gone, s
 
 ---
 
-## Concept 1 · Intermediate *and* final state
+## Concept (1): Intermediate *and* final state
 
-Persistence does not keep only the final result. It keeps **every intermediate snapshot**.
+Persistence does not keep only the final result: It keeps **every intermediate snapshot**:
 
 ```mermaid
 flowchart LR
@@ -28,20 +28,20 @@ flowchart LR
     N3 -->|"CP4  final"| E([END])
 ```
 
-With `numbers: Annotated[list[int], operator.add]`, every super-step **appends**. Each checkpoint (CP1 to CP4) records the state *at that moment*, which is what makes resume, HITL and time travel possible.
+With `numbers: Annotated[list[int], operator.add]`, every super/step **appends**: Each checkpoint (CP1 to CP4) records the state *at that moment*, which is what makes resume, HITL and time travel possible:
 
-## Concept 2 · Checkpointer
+## Concept (2): Checkpointer
 
-A checkpointer is the **tracker**: after each super-step it writes the updated state to the store.
+A checkpointer is the **tracker**: after each super/step it writes the updated state to the store:
 
 ```python
 from langgraph.checkpoint.memory import InMemorySaver
 workflow = graph.compile(checkpointer=InMemorySaver())
 ```
 
-## Concept 3 · Threads
+## Concept (3): Threads
 
-A **thread** is one independent conversation / run, keyed by `thread_id`. The same graph can serve many threads without leaking state between them, like ChatGPT's sidebar of chats.
+A **thread** is one independent conversation / run, keyed by `thread_id`: The same graph can serve many threads without leaking state between them, like ChatGPT's sidebar of chats:
 
 | Store | How threads are separated |
 |---|---|
@@ -77,20 +77,20 @@ config2 = {"configurable": {"thread_id": "2"}}
 workflow.invoke({"topic": "Cricket"}, config=config2)   # thread 1 untouched
 ```
 
-`get_state_history` for one run shows **four** snapshots: (1) input only, (2) `topic` set, (3) `topic + joke`, (4) `topic + joke + explanation`. Each has a `checkpoint_id`.
+`get_state_history` for one run shows **four** snapshots: (1) input only, (2) `topic` set, (3) `topic + joke`, (4) `topic + joke + explanation`: Each has a `checkpoint_id`:
 
 > [!TIP]
-> **Switching providers when credits run out:** the notebook uses Gemini (`langchain-google-genai`, `ChatGoogleGenerativeAI(model="gemini-2.5-flash")`, `GOOGLE_API_KEY` from Google AI Studio). `gemini-1.5-*` returned *model not found*, so use 2.5.
+> **Switching providers when credits run out:** the notebook uses Gemini (`langchain-google-genai`, `ChatGoogleGenerativeAI(model="gemini-2.5-flash")`, `GOOGLE_API_KEY` from Google AI Studio): `gemini-1.5-*` returned *model not found*, so use Gemini two point five:
 
 ---
 
 ## Four benefits
 
-### 1 · Short-term memory
+### (1): Short/term memory
 
-The chatbot in [13](13-first-agentic-chatbot.md) remembers *"My name is Bappy"* within a thread.
+The chatbot in [13](13-first-agentic-chatbot.md) remembers *"My name is Bappy"* within a thread:
 
-### 2 · Fault tolerance: resume after a crash
+### (2): Fault tolerance: resume after a crash
 
 ```python
 def step_2(state):
@@ -109,13 +109,13 @@ graph.invoke(None, config=cfg)                         # input=None → resume f
 ```
 
 > [!NOTE]
-> Passing **`None`** as input tells LangGraph *"continue this thread from its last checkpoint"*. The demo ran in Google Colab because VS Code would not interrupt the cell cleanly.
+> Passing **`None`** as input tells LangGraph *"continue this thread from its last checkpoint"*: The demo ran in Google Colab because VS Code would not interrupt the cell cleanly:
 
-### 3 · Human-in-the-loop
+### (3): Human/in/the/loop
 
-Example: *topic → generate Facebook post → **wait for human approval** → publish*. Approval might come in a minute or a week, and you should not keep compute running all that time. The graph **stops at the checkpoint**, and when the human answers it **resumes from that node** rather than regenerating the post. Covered in depth in [21](21-human-in-the-loop.md).
+Example: *topic → generate Facebook post → **wait for human approval** → publish*: Approval might come in a minute or a week, and you should not keep compute running all that time: The graph **stops at the checkpoint**, and when the human answers it **resumes from that node** rather than regenerating the post: Covered in depth in [21](21-human-in-the-loop.md):
 
-### 4 · Time travel: debug and replay
+### (4): Time travel: debug and replay
 
 ```python
 # inspect a specific past checkpoint
@@ -132,10 +132,10 @@ workflow.update_state(
 ```
 
 > [!TIP]
-> Time travel is a **debugging** tool: jump to any node's snapshot, change state, and see how the rest of the graph reacts.
+> Time travel is a **debugging** tool: jump to any node's snapshot, change state, and see how the rest of the graph reacts:
 
 ## References
 
-[1] Checkpointers, threads, state history, replay, update_state. Available in [LangGraph — Persistence](https://langchain-ai.github.io/langgraph/concepts/persistence/)
+[1] Checkpointers, threads, state history, replay, update_state: Available in [LangGraph : Persistence](https://langchain-ai.github.io/langgraph/concepts/persistence/)
 
-[2] Time travel. Available in [LangGraph — Time travel](https://langchain-ai.github.io/langgraph/concepts/time-travel/)
+[2] Time travel: Available in [LangGraph : Time travel](https://langchain-ai.github.io/langgraph/concepts/time-travel/)

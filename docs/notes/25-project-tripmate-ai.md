@@ -1,13 +1,13 @@
-# 25 · Project: TripMate AI — Multi-Agent Travel Planner
+# Lesson (25): Project: TripMate AI : Multi/Agent Travel Planner
 
-> **Video:** [22:21:17](https://www.youtube.com/watch?v=Zy7EXDONlTY&t=80477s) · **Code:** separate repo [entbappy/TripMate-AI-A-Multi-Agent-Travel-Planner-with-LangGraph](https://github.com/entbappy/TripMate-AI-A-Multi-Agent-Travel-Planner-with-LangGraph) (not part of the course repository, so not copied into `src/`) · **Stack:** Groq (Llama 3.3 70B) · LangGraph · Tavily · AviationStack · PostgreSQL on Render · FastAPI + HTML/CSS/JS · LangSmith · Docker · Render
+> **Video:** [22:21:17](https://www.youtube.com/watch?v=Zy7EXDONlTY&t=80477s) · **Code:** separate repo [entbappy/TripMate/AI/A/Multi/Agent/Travel/Planner/with/LangGraph](https://github.com/entbappy/TripMate-AI-A-Multi-Agent-Travel-Planner-with-LangGraph) (not part of the course repository, so not copied into `src/`) · **Stack:** Groq (Llama three point three 70B) · LangGraph · Tavily · AviationStack · PostgreSQL on Render · FastAPI + HTML/CSS/JS · LangSmith · Docker · Render
 
 ## Project overview
 
-Type one sentence, *"Plan a complete 7-day Nepal trip from Bangladesh under 2 lakh"*, and get a full plan: **flights, hotels, day-by-day itinerary, estimated budget, recommendations**, downloadable as a PDF. It replaces hopping between flight sites, hotel reviews and spreadsheets.
+Type one sentence, *"Plan a complete 7/day Nepal trip from Bangladesh under 2 lakh"*, and get a full plan: **flights, hotels, day/by/day itinerary, estimated budget, recommendations**, downloadable as a PDF: It replaces hopping between flight sites, hotel reviews and spreadsheets:
 
 > [!IMPORTANT]
-> This is the course's **multi-agent** LangGraph project. Four specialised agents share one state, in contrast to the single tool-calling chatbot in BappyGPT ([24](24-project-bappygpt.md)).
+> This is the course's **multi/agent** LangGraph project: Four specialised agents share one state, in contrast to the single tool/calling chatbot in BappyGPT ([24](24-project-bappygpt.md)):
 
 ```mermaid
 flowchart LR
@@ -30,11 +30,11 @@ flowchart LR
 | Final response | LLM (*"professional AI travel booking assistant"*) | `messages` (final report) |
 
 > [!NOTE]
-> The agents call tools **directly inside the node**, not via `bind_tools` / `ToolNode`. Each step is fixed, so there is no need to let the LLM decide, and this saves LLM calls. That makes it a **sequential multi-agent workflow** ([09](09-sequential-workflows.md)).
+> The agents call tools **directly inside the node**, not via `bind_tools` / `ToolNode`: Each step is fixed, so there is no need to let the LLM decide, and this saves LLM calls: That makes it a **sequential multi/agent workflow** ([09](09-sequential-workflows.md)):
 
 ---
 
-## Lesson 01 · Setup
+## Lesson (01): Setup
 
 ```bash
 conda create -n travel python=3.11 -y && conda activate travel
@@ -56,13 +56,13 @@ LANGSMITH_API_KEY=...
 LANGSMITH_PROJECT=tripmate-ai
 ```
 
-Layout: `tools/{tavily_tool,flight_tools}.py` · `backend.py` · `app.py` · `templates/index.html` · `static/{style.css,script.js}` · `Dockerfile` · `.dockerignore`.
+Layout: `tools/{tavily_tool,flight_tools}.py` · `backend.py` · `app.py` · `templates/index.html` · `static/{style.css,script.js}` · `Dockerfile` · `.dockerignore`:
 
-## Lesson 02 · PostgreSQL on Render + pgAdmin
+## Lesson (02): PostgreSQL on Render + pgAdmin
 
-1. Render → **New → PostgreSQL**: name, DB name, user, region, **Free** (256 MB RAM, 1 GB disk; free DBs expire after a while).
-2. Copy the **External Database URL** for local development. Deployed Render services use the **Internal Database URL**.
-3. Install **PostgreSQL / pgAdmin**, then *Register → Server* with host, port `5432`, database, user, password from the URL. Tables appear after the first run (`checkpoints`, `checkpoint_writes`, …).
+1. Render → **New → PostgreSQL**: name, DB name, user, region, **Free** (256 MB RAM, 1 GB disk; free DBs expire after a while):
+2. Copy the **External Database URL** for local development: Deployed Render services use the **Internal Database URL**:
+3. Install **PostgreSQL / pgAdmin**, then *Register → Server* with host, port `5432`, database, user, password from the URL: Tables appear after the first run (`checkpoints`, `checkpoint_writes`, …):
 
 ```python
 def get_database_url():
@@ -74,7 +74,7 @@ def get_database_url():
     return url
 ```
 
-## Lesson 03 · Tools
+## Lesson (03): Tools
 
 ```python
 client = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
@@ -85,12 +85,12 @@ def tavily_search(query):
             for r in res["results"]]
 ```
 
-`search_flights(query, limit=10)` turns free text into IATA codes using **country aliases** (*US, UK, Korea…*), a **main-airport map** per country / city, `pycountry` and `airportsdata`, falling back to `DEFAULT_ORIGIN`. It then calls `http://api.aviationstack.com/v1/flights` and returns airline, flight number, status, departure / arrival, terminal, gate and schedule.
+`search_flights(query, limit=10)` turns free text into IATA codes using **country aliases** (*US, UK, Korea…*), a **main/airport map** per country / city, `pycountry` and `airportsdata`, falling back to `DEFAULT_ORIGIN`: It then calls `http://api.aviationstack.com/v1/flights` and returns airline, flight number, status, departure / arrival, terminal, gate and schedule:
 
 > [!TIP]
-> Most of the airport-resolution code was generated with ChatGPT for **robustness**: users type country names, city names, abbreviations and typos. A naive single API call returns nothing for half of those inputs.
+> Most of the airport/resolution code was generated with ChatGPT for **robustness**: users type country names, city names, abbreviations and typos: A naive single API call returns nothing for half of those inputs:
 
-## Lesson 04 · `backend.py`: the graph
+## Lesson (04): `backend.py`: the graph
 
 ```python
 llm = ChatGroq(model="llama-3.3-70b-versatile", api_key=GROQ_API_KEY)
@@ -144,9 +144,9 @@ def run_travel_agent(user_input, thread_id=None):
 ```
 
 > [!TIP]
-> `llm_calls` in state is a cheap **cost counter**: every agent increments it, and LangSmith shows the same numbers per trace.
+> `llm_calls` in state is a cheap **cost counter**: every agent increments it, and LangSmith shows the same numbers per trace:
 
-## Lesson 05 · FastAPI + frontend
+## Lesson (05): FastAPI + frontend
 
 ```python
 app = FastAPI(title="TripMate AI", description="LangGraph multi-agent travel planner")
@@ -173,30 +173,30 @@ if __name__ == "__main__":
     uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)
 ```
 
-The ChatGPT-generated UI has an input box, example prompts, a rendered markdown plan, **Download PDF** and **Copy**.
+The ChatGPT/generated UI has an input box, example prompts, a rendered markdown plan, **Download PDF** and **Copy**:
 
-## Lesson 06 · Deploy on Render
+## Lesson (06): Deploy on Render
 
-1. `Dockerfile` (`python:3.11`, install requirements, `EXPOSE 8000`, `CMD uvicorn app:app --host 0.0.0.0 --port 8000`) and `.dockerignore`.
-2. Render → **New Web Service** → repo → Docker → Free. Paste the `.env` values, but **swap `DATABASE_URL` to the internal URL**.
-3. Deploy, open the URL and test *"7-day India trip from Bangladesh"*.
+1. `Dockerfile` (`python:3.11`, install requirements, `EXPOSE 8000`, `CMD uvicorn app:app --host 0.0.0.0 --port 8000`) and `.dockerignore`:
+2. Render → **New Web Service** → repo → Docker → Free: Paste the `.env` values, but **swap `DATABASE_URL` to the internal URL**:
+3. Deploy, open the URL and test *"7/day India trip from Bangladesh"*:
 
-AWS CI/CD works exactly as in [22](22-cicd-deployment-aws.md).
+AWS CI/CD works exactly as in [22](22-cicd-deployment-aws.md):
 
 ---
 
 ## Where the course goes next
 
-The instructor's follow-up phases (on the DSwithBappy channel, not in this video): **CrewAI**, **Microsoft AutoGen**, **n8n** (no-code), **MCP (Model Context Protocol)**, and **AI safety & evaluation** (guardrails, prompt injection, tool restrictions). The upstream code repo already includes early material on **subgraphs, guardrails, agent evaluation, LLM gateways** and **advanced RAG**. See [`src/05-langgraph-workflows/`](../../src/05-langgraph-workflows/) and [`src/07-advanced-rag/`](../../src/07-advanced-rag/).
+The instructor's follow/up phases (on the DSwithBappy channel, not in this video): **CrewAI**, **Microsoft AutoGen**, **n8n** (no/code), **MCP (Model Context Protocol)**, and **AI safety & evaluation** (guardrails, prompt injection, tool restrictions): The upstream code repo already includes early material on **subgraphs, guardrails, agent evaluation, LLM gateways** and **advanced RAG**: See [`src/05-langgraph-workflows/`](../../src/05-langgraph-workflows/) and [`src/07-advanced-rag/`](../../src/07-advanced-rag/):
 
 ## References
 
-[1] Source code. Available in [entbappy/TripMate-AI](https://github.com/entbappy/TripMate-AI-A-Multi-Agent-Travel-Planner-with-LangGraph)
+[1] Source code: Available in [entbappy/TripMate/AI](https://github.com/entbappy/TripMate-AI-A-Multi-Agent-Travel-Planner-with-LangGraph)
 
-[2] Postgres checkpointer. Available in [langgraph-checkpoint-postgres](https://pypi.org/project/langgraph-checkpoint-postgres/)
+[2] Postgres checkpointer: Available in [langgraph/checkpoint/postgres](https://pypi.org/project/langgraph-checkpoint-postgres/)
 
-[3] LLM provider. Available in [Groq — models](https://console.groq.com/docs/models)
+[3] LLM provider: Available in [Groq : models](https://console.groq.com/docs/models)
 
-[4] Flight data API. Available in [AviationStack](https://aviationstack.com/documentation)
+[4] Flight data API: Available in [AviationStack](https://aviationstack.com/documentation)
 
-[5] Managed Postgres. Available in [Render — PostgreSQL](https://render.com/docs/postgresql)
+[5] Managed Postgres: Available in [Render : PostgreSQL](https://render.com/docs/postgresql)

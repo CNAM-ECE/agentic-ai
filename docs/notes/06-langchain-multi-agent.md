@@ -1,10 +1,10 @@
-# 06 · Building an End-to-End Multi-Agent AI System with LangChain
+# Lesson (06): Building an End/to/End Multi/Agent AI System with LangChain
 
 > **Video:** [04:49:37](https://www.youtube.com/watch?v=Zy7EXDONlTY&t=17377s) · **Code:** [`src/04-langchain-multi-agent/`](../../src/04-langchain-multi-agent/) · **Diagram:** [`06-multi-agent-research-system.excalidraw`](../diagrams/06-multi-agent-research-system.excalidraw)
 
 ## Project overview
 
-A **multi-agent research assistant**: give it a topic and it *thinks, searches, reads and writes* on its own. Instead of one agent with many tools, a **team of specialists** shares a state memory and produces a professional report with a reviewer's score.
+A **multi/agent research assistant**: give it a topic and it *thinks, searches, reads and writes* on its own: Instead of one agent with many tools, a **team of specialists** shares a state memory and produces a professional report with a reviewer's score:
 
 ```mermaid
 flowchart LR
@@ -25,16 +25,16 @@ flowchart LR
     class M1,M2,M3,M4 mem;
 ```
 
-## Why multi-agent
+## Why multi/agent
 
-Think of a company team. A **single full-stack generalist** can ship the whole project, but the deep parts come out average. **Specialists** (front-end, AI, back-end), each researching only their own area, produce better work that is then combined.
+Think of a company team: A **single full/stack generalist** can ship the whole project, but the deep parts come out average: **Specialists** (front/end, AI, back/end), each researching only their own area, produce better work that is then combined:
 
 > [!IMPORTANT]
-> Single agent + many tools + many responsibilities = **poorer output**. Split the job, give each agent **one task and only the tools it needs**, and pass results through shared state. Claude Desktop, Antigravity and VS Code agents run many sub-agents behind the scenes for the same reason.
+> Single agent + many tools + many responsibilities = **poorer output**: Split the job, give each agent **one task and only the tools it needs**, and pass results through shared state: Claude Desktop, Antigravity and VS Code agents run many sub/agents behind the scenes for the same reason:
 
 ---
 
-## Lesson 01 · Setup and modular structure
+## Lesson (01): Setup and modular structure
 
 ```bash
 conda create -n langagent python=3.11 -y && conda activate langagent
@@ -54,9 +54,9 @@ cp .env.example .env              # OPENAI_API_KEY, TAVILY_API_KEY
 ```
 
 > [!TIP]
-> Build bottom-up: **env → tools → agents → pipeline → test (`main.py`) → UI (`app.py`) → deploy**, committing after each step.
+> Build bottom/up: **env → tools → agents → pipeline → test (`main.py`) → UI (`app.py`) → deploy**, committing after each step:
 
-## Lesson 02 · Tools
+## Lesson (02): Tools
 
 ```python
 from tavily import TavilyClient
@@ -74,7 +74,7 @@ def web_search(query: str) -> str:
     )
 ```
 
-Here Tavily is wrapped **as a custom tool** around `TavilyClient`, rather than LangChain's prebuilt `TavilySearchResults` used in [05](05-langchain-single-agent.md). The output is trimmed to title / URL / 300-char snippet so the next agent gets only what it needs.
+Here Tavily is wrapped **as a custom tool** around `TavilyClient`, rather than LangChain's prebuilt `TavilySearchResults` used in [05](05-langchain-single-agent.md): The output is trimmed to title / URL / 300/char snippet so the next agent gets only what it needs:
 
 `scrape_url(url)` uses **three fallback strategies**, each capped at 5,000 characters:
 
@@ -82,18 +82,18 @@ Here Tavily is wrapped **as a custom tool** around `TavilyClient`, rather than L
 |---|---|---|
 | 1 | `trafilatura.extract(html)` | Articles and blogs |
 | 2 | `readability.Document(html).summary()` → BeautifulSoup | Main content block |
-| 3 | Full-page BeautifulSoup, stripping `script / style / nav / footer / header / aside / form` | Last resort |
+| 3 | Full/page BeautifulSoup, stripping `script / style / nav / footer / header / aside / form` | Last resort |
 
-Timeouts and HTTP errors are **returned as strings**, not raised, so the agent can read the failure and move on.
+Timeouts and HTTP errors are **returned as strings**, not raised, so the agent can read the failure and move on:
 
 > [!TIP]
-> `from rich import print` makes nested tool output readable while debugging. Once decorated with `@tool`, call tools with `.invoke(...)` rather than as plain functions.
+> `from rich import print` makes nested tool output readable while debugging: Once decorated with `@tool`, call tools with `.invoke(...)` rather than as plain functions:
 
-## Lesson 03 · Agents (modern API) and LCEL chains
+## Lesson (03): Agents (modern API) and LCEL chains
 
-**`create_react_agent` + `AgentExecutor` (legacy) → `create_agent` (modern).** The Thought / Action / Observation loop is now built in, so no executor is needed.
+**`create_react_agent` + `AgentExecutor` (legacy) → `create_agent` (modern):** The Thought / Action / Observation loop is now built in, so no executor is needed:
 
-| | `create_react_agent` (LangChain 0.1) | `create_agent` (LangChain 1.x) |
+| | `create_react_agent` (LangChain version zero point one) | `create_agent` (LangChain version one series) |
 |---|---|---|
 | Loop runner | Separate `AgentExecutor` | Built in |
 | Prompt | You pass the ReAct prompt (`hub.pull`) | Default system prompt; optional `system_prompt=` |
@@ -112,7 +112,7 @@ def build_reader_agent():
     return create_agent(model=llm, tools=[scrape_url])
 ```
 
-The writer and critic **need no tools**, since all the input is already in state. A plain **LCEL chain** (`prompt | llm | parser`) is enough:
+The writer and critic **need no tools**, since all the input is already in state: A plain **LCEL chain** (`prompt | llm | parser`) is enough:
 
 ```python
 writer_chain = writer_prompt | llm | StrOutputParser()   # {topic, research} → Intro · ≥3 Key Findings · Conclusion · Sources
@@ -120,9 +120,9 @@ critic_chain = critic_prompt | llm | StrOutputParser()   # {report} → "Score: 
 ```
 
 > [!NOTE]
-> Rule of thumb: use an **agent** when the step must *decide* which tool to call; use a **chain** when the step is a fixed transformation.
+> Rule of thumb: use an **agent** when the step must *decide* which tool to call; use a **chain** when the step is a fixed transformation:
 
-## Lesson 04 · Pipeline: shared state memory
+## Lesson (04): Pipeline: shared state memory
 
 ```python
 def run_research_pipeline(topic: str) -> dict:
@@ -147,24 +147,24 @@ def run_research_pipeline(topic: str) -> dict:
 ```
 
 > [!IMPORTANT]
-> `state` is a plain **in-memory dict**, cleared when the run ends. The URLs are passed to the writer *along with* the scraped text so it can cite **Sources**. Persistent memory comes later with LangGraph checkpointers ([14](14-persistence.md), [17](17-database-persistence.md)).
+> `state` is a plain **in/memory dict**, cleared when the run ends: The URLs are passed to the writer *along with* the scraped text so it can cite **Sources**: Persistent memory comes later with LangGraph checkpointers ([14](14-persistence.md), [17](17-database-persistence.md)):
 
-## Lesson 05 · UI and deploy
+## Lesson (05): UI and deploy
 
-* `python main.py`: terminal run on *"The impact of AI on the job market in 2026"*. The critic gave the draft **6/10**.
-* `streamlit run app.py`: a ChatGPT-generated dark UI showing a 4-stage pipeline status, expanders for each stage's output, a **download `.md`** button and critic feedback.
-* README generated by an IDE agent from the codebase, then edited by hand.
-* **Render:** New Web Service from the public repo. Start command `streamlit run app.py --server.port $PORT --server.address 0.0.0.0`, free 512 MB instance, set `OPENAI_API_KEY` and `TAVILY_API_KEY`. Delete the service from *Settings → Delete web service* when done.
+* `python main.py`: terminal run on *"The impact of AI on the job market in 2026"*: The critic gave the draft **6/10**:
+* `streamlit run app.py`: a ChatGPT/generated dark UI showing a 4/stage pipeline status, expanders for each stage's output, a **download `.md`** button and critic feedback:
+* README generated by an IDE agent from the codebase, then edited by hand:
+* **Render:** New Web Service from the public repo: Start command `streamlit run app.py --server.port $PORT --server.address 0.0.0.0`, free 512 MB instance, set `OPENAI_API_KEY` and `TAVILY_API_KEY`: Delete the service from *Settings → Delete web service* when done:
 
 > [!TIP]
-> To raise the critic score, edit the **writer prompt** (more sections, more depth). The critic's *Areas to Improve* list is effectively a prompt-engineering to-do list.
+> To raise the critic score, edit the **writer prompt** (more sections, more depth): The critic's *Areas to Improve* list is effectively a prompt/engineering to/do list:
 
 ## References
 
-[1] Modern agent constructor. Available in [LangChain — `create_agent`](https://python.langchain.com/docs/concepts/agents/)
+[1] Modern agent constructor: Available in [LangChain : `create_agent`](https://python.langchain.com/docs/concepts/agents/)
 
-[2] LCEL `prompt | llm | parser` composition. Available in [LangChain Expression Language](https://python.langchain.com/docs/concepts/lcel/)
+[2] LCEL `prompt | llm | parser` composition: Available in [LangChain Expression Language](https://python.langchain.com/docs/concepts/lcel/)
 
-[3] Article text extraction. Available in [trafilatura docs](https://trafilatura.readthedocs.io/)
+[3] Article text extraction: Available in [trafilatura docs](https://trafilatura.readthedocs.io/)
 
-[4] Search API used by the search agent. Available in [Tavily Python SDK](https://docs.tavily.com/)
+[4] Search API used by the search agent: Available in [Tavily Python SDK](https://docs.tavily.com/)
