@@ -33,8 +33,8 @@ Agentic AI materials for building production-ready multi-agent systems and autom
 
 ```mermaid
 flowchart LR
-    P1["1 · Foundations"] --> P2["2 · asyncio + Pydantic"] --> P3["3 · LangChain agents"] --> P4["4 · LangGraph workflows"]
-    P4 --> P5["5 · Chatbot: memory · tools · RAG · HITL"] --> P6["6 · Docker · CI/CD · cloud"] --> P7["7 · Capstone projects"]
+    P1["Foundations"] --> P2["Asyncio + Pydantic"] --> P3["LangChain agents"] --> P4["LangGraph workflows"]
+    P4 --> P5["Chatbot: memory, tools, RAG + HITL"] --> P6["Docker, CI/CD, cloud"] --> P7["Capstone projects"]
 ```
 
 ## Repository structure
