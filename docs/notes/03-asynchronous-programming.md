@@ -10,20 +10,29 @@ Every orchestrator framework is **async at its core**, although each models orch
 | **AutoGen** | Actor model | Core |
 | **CrewAI** | Role-based, process-driven | Supported |
 
-A multi-agent system mostly does **I/O-bound** work: LLM calls, web search, scraping, DB queries. Run sequentially, the waits add up. Run concurrently, you wait roughly as long as the **slowest** agent.
+A multi-agent system mostly does **I/O-bound** work: LLM calls, web search, scraping, DB queries. Synchronous execution waits for each task to finish before starting the next. Asynchronous execution can overlap **independent** tasks, but tasks with dependencies must still run in order.
 
 ```mermaid
-gantt
-    dateFormat s
-    axisFormat %S s
-    section Synchronous
-    Agent 1 (1.0 min) :a1, 0, 60s
-    Agent 2 (1.5 min) :a2, after a1, 90s
-    Agent 3 (1.0 min) :a3, after a2, 60s
-    section Asynchronous
-    Agent 1 :b1, 0, 60s
-    Agent 2 :b2, 0, 90s
-    Agent 3 :b3, 0, 60s
+flowchart TB
+    subgraph Sync["Synchronous — tasks run one at a time"]
+        direction LR
+        S1["A1 · 1 min"] --> S2["A2 · 1.5 min"] --> S3["A3 · 1 min"] --> ST["Total: 3.5 min"]
+    end
+
+    subgraph Async["Asynchronous — independent tasks overlap"]
+        direction LR
+        Start["Start together"] --> A1["A1 · 1 min"]
+        Start --> A2["A2 · 1.5 min"]
+        Start --> A3["A3 · 1 min"]
+        A1 --> Done["All complete · about 1.5 min"]
+        A2 --> Done
+        A3 --> Done
+    end
+
+    subgraph Dependent["Asynchronous — dependent tasks still run in order"]
+        direction LR
+        D1["A1 · 1 min"] --> D2["A2 · 1.5 min"] --> D3["A3 · 1 min"] --> DT["Total: 3.5 min"]
+    end
 ```
 
 > [!IMPORTANT]
