@@ -1,35 +1,38 @@
 # Agentic AI: From LLMs to Production Multi-Agent Systems
 
-Agentic AI materials for building production-ready multi-agent systems and automating workflows with **LangChain** and **LangGraph**, This is a single-repo learning track built around one course, [**Agentic AI – Complete Course for Beginners**](https://www,youtube,com/watch?v=Zy7EXDONlTY) (freeCodeCamp,org, taught by Boktiar Ahmed Bappy, ~24 h), It goes from *"what is an agent?"* to a **tool-using, RAG-enabled, human-in-the-loop chatbot deployed with CI/CD**, then two capstone projects,
+Course materials for building production-ready multi-agent systems with **LangChain** and **LangGraph**. The track follows one course, [**Agentic AI – Complete Course for Beginners**](https://www.youtube.com/watch?v=Zy7EXDONlTY) (freeCodeCamp.org, taught by Boktiar Ahmed Bappy, ~24 h), and goes from *"what is an agent?"* to a **tool-using, RAG-enabled, human-in-the-loop chatbot deployed with CI/CD**, then two capstone projects.
 
----
+The repository follows the same layout as the [machine-learning](https://github.com/CNAM-ECE/machine-learning) course. It has three main folders:
 
-## Table of contents
+- **`lecture/`**: course plan, slides and editable architecture diagrams;
+- **`td/`**: one folder per practical session (notebooks, scripts, data and setup);
+- **`notes/`**: one detailed lesson note per video chapter.
 
-- [Main course](#main-course)
-- [Repository structure](#repository-structure)
-- [Conventions](#conventions)
-- [Getting started](#getting-started)
-- [Capstone projects](#capstone-projects)
-- [License](#license)
+```text
+├── lecture/
+│   ├── COURSE-PLAN.md          # Objectives, learning outcomes, progression
+│   ├── diagrams/               # Excalidraw sources (VS Code: Excalidraw extension)
+│   └── slides/                 # Course PDFs (async, GraphRAG, multimodal RAG)
+├── notes/                      # Lesson 0 to Lesson 25 + index
+├── td/
+│   ├── HOW-TO.md               # Environments, API keys, how to run each TD
+│   ├── README.md               # TD index
+│   └── tdNN-*/                 # Code, notebooks and documents for one session
+└── interview-prep/             # Agentic-AI interview and résumé guides (PDF)
+```
 
----
+## Course path
 
-## Main course
-
-| Phase | Theme | Notes | Code |
-|---|---|---|---|
-| 1 | Foundations: LLM → RAG → agent; characteristics & components | [00](docs/notes/00-introduction-and-planning,md) – [02](docs/notes/02-agentic-ai-characteristics-and-components,md) | — |
-| 2 | Python for agents: `asyncio`, Pydantic | [03](docs/notes/03-asynchronous-programming,md) – [04](docs/notes/04-pydantic-data-validation,md) | [`01-async-programming/`](src/01-async-programming/) · [`02-pydantic/`](src/02-pydantic/) |
-| 3 | LangChain agents: single ReAct agent, multi-agent research pipeline | [05](docs/notes/05-langchain-single-agent,md) – [06](docs/notes/06-langchain-multi-agent,md) | [`03-langchain-single-agent/`](src/03-langchain-single-agent/) · [`04-langchain-multi-agent/`](src/04-langchain-multi-agent/) |
-| 4 | LangGraph: state, nodes, edges, reducers; sequential · parallel · conditional · iterative | [07](docs/notes/07-langchain-vs-langgraph,md) – [12](docs/notes/12-iterative-workflows,md) | [`05-langgraph-workflows/`](src/05-langgraph-workflows/) |
-| 5 | Agentic chatbot: persistence, streaming, threads, SQLite, LangSmith, tools, RAG, HITL | [13](docs/notes/13-first-agentic-chatbot,md) – [21](docs/notes/21-human-in-the-loop,md) | [`06-agentic-chatbot/`](src/06-agentic-chatbot/) |
-| 6 | Deployment: Docker, GitHub Actions CI/CD on AWS EC2, Render | [22](docs/notes/22-cicd-deployment-aws,md) – [23](docs/notes/23-deployment-render,md) | external deploy repo |
-| 7 | Capstones: BappyGPT, TripMate AI | [24](docs/notes/24-project-bappygpt,md) – [25](docs/notes/25-project-tripmate-ai,md) | external project repos |
-| + | Beyond the video: subgraphs, guardrails, agent evaluation, LLM gateway, advanced RAG (CRAG, Self-RAG, Agentic, Graph, Multimodal) | module READMEs | [`05-langgraph-workflows/`](src/05-langgraph-workflows/) · [`07-advanced-rag/`](src/07-advanced-rag/) |
-
-> [!IMPORTANT]
-> Full session index with timestamps: [`docs/notes/README,md`](docs/notes/README,md),
+| Phase | Theme | Lesson notes | Slides / diagrams | TD (code) |
+|:--:|:--|:--|:--|:--|
+| 1 | Foundations: LLM → RAG → agent; characteristics and components | [Lesson 0](notes/00-introduction-and-planning.md) – [Lesson 2](notes/02-agentic-ai-characteristics-and-components.md) | — | — |
+| 2 | Python for agents: `asyncio`, Pydantic | [Lesson 3](notes/03-asynchronous-programming.md) – [Lesson 4](notes/04-pydantic-data-validation.md) | [Async slides](lecture/slides/03-asynchronous-programming.pdf) | [TD01](td/td01-async-programming/README.md), [TD02](td/td02-pydantic/README.md) |
+| 3 | LangChain agents: single ReAct agent, multi-agent research pipeline | [Lesson 5](notes/05-langchain-single-agent.md) – [Lesson 6](notes/06-langchain-multi-agent.md) | [Multi-agent diagram](lecture/diagrams/06-multi-agent-research-system.excalidraw) | [TD03](td/td03-langchain-single-agent/README.md), [TD04](td/td04-langchain-multi-agent/README.md) |
+| 4 | LangGraph: state, nodes, edges, reducers; sequential, parallel, conditional, iterative | [Lesson 7](notes/07-langchain-vs-langgraph.md) – [Lesson 12](notes/12-iterative-workflows.md) | [LangChain vs LangGraph](lecture/diagrams/07-langchain-vs-langgraph.excalidraw), [Workflows](lecture/diagrams/08-12-langgraph-workflows.excalidraw) | [TD05](td/td05-langgraph-workflows/README.md) |
+| 5 | Agentic chatbot: persistence, streaming, threads, SQLite, LangSmith, tools, RAG, HITL | [Lesson 13](notes/13-first-agentic-chatbot.md) – [Lesson 21](notes/21-human-in-the-loop.md) | [Chatbot](lecture/diagrams/13-agentic-chatbot.excalidraw), [Persistence](lecture/diagrams/14-langgraph-persistence.excalidraw), [HITL](lecture/diagrams/21-agentic-chatbot-hitl.excalidraw) | [TD06](td/td06-agentic-chatbot/README.md) |
+| 6 | Deployment: Docker, GitHub Actions CI/CD on AWS EC2, Render | [Lesson 22](notes/22-cicd-deployment-aws.md) – [Lesson 23](notes/23-deployment-render.md) | — | external deploy repo |
+| 7 | Capstones: BappyGPT, TripMate AI | [Lesson 24](notes/24-project-bappygpt.md) – [Lesson 25](notes/25-project-tripmate-ai.md) | — | external project repos |
+| + | Beyond the video: subgraphs, guardrails, agent evaluation, LLM gateway, advanced RAG (CRAG, Self-RAG, Agentic, Graph, Multimodal) | TD READMEs | [GraphRAG](lecture/slides/graph-rag-neo4j.pdf), [Multimodal RAG](lecture/slides/multimodal-rag-pinecone.pdf), [Subgraphs](lecture/diagrams/extra-langgraph-subgraphs.excalidraw) | [TD05](td/td05-langgraph-workflows/README.md), [TD07](td/td07-advanced-rag/README.md) |
 
 ```mermaid
 flowchart LR
@@ -37,73 +40,53 @@ flowchart LR
     P4 --> P5["Chatbot: memory, tools, RAG + HITL"] --> P6["Docker, CI/CD, cloud"] --> P7["Capstone projects"]
 ```
 
-## Repository structure
-
-```
-agentic-ai/
-├── README,md
-├── LICENSE
-├── NOTICE                          # attribution for course-derived code & assets
-├── .gitignore
-├── .editorconfig
-│
-├── docs/
-│   ├── notes/                      # one note per video chapter (00–25) + index
-│   ├── slides/                     # course PDFs (async, GraphRAG, multimodal RAG)
-│   ├── diagrams/                   # Excalidraw architecture diagrams (VS Code: Excalidraw extension)
-│   └── interview-prep/             # agentic-AI interview & résumé guides (PDF)
-│
-└── src/
-```
+| Resource | Contents |
+|---|---|
+| [Course plan](lecture/COURSE-PLAN.md) | Objectives, learning outcomes, prerequisites, session-by-session progression |
+| [Lesson notes](notes/README.md) | Full lesson index with video timestamps |
+| [TD index](td/README.md) | For each session: notebooks, scripts and the lessons they implement |
+| [Setup guide](td/HOW-TO.md) | Environments, API keys, running notebooks and Streamlit apps |
+| [Interview prep](interview-prep/README.md) | Interview and résumé guides for agentic-AI roles |
 
 > [!NOTE]
-> Deployment files (chapters 22–23) and the two capstones live in the instructor's separate repos: [Agentic-Chatbot-using-LangGraph](https://github,com/entbappy/Agentic-Chatbot-using-LangGraph), [BappyGPT](https://github,com/entbappy/BappyGPT), [TripMate-AI](https://github,com/entbappy/TripMate-AI-A-Multi-Agent-Travel-Planner-with-LangGraph).
+> Deployment files (Lessons 22–23) and the two capstones live in the instructor's separate repos: [Agentic-Chatbot-using-LangGraph](https://github.com/entbappy/Agentic-Chatbot-using-LangGraph), [BappyGPT](https://github.com/entbappy/BappyGPT), [TripMate-AI](https://github.com/entbappy/TripMate-AI-A-Multi-Agent-Travel-Planner-with-LangGraph).
 
-## Conventions
-
-| Topic | Rule |
-|---|---|
-| Notes | `docs/notes/NN-kebab-title.md`, where `NN` is the chapter number, Each starts with a **Video, Code, Diagram** header line and ends with numbered **References** |
-| Code folders | `src/NN-module/`, numbered in course order, Upstream file names kept so they match the video |
-| Environments | **One conda env per module**, Pinned versions differ (LangChain 0,1,x in `03`, 1,x elsewhere) |
-| Secrets | Only `.env.example` (empty values) is committed, Copy it to `.env`, which `.gitignore` excludes |
-| Runtime artifacts | `chatbot.db*`, `faiss_db/`, `chroma_db/`, `*.pkl`, `__pycache__/` are git-ignored and rebuilt on first run |
-| Callouts | GitHub `> [!NOTE]` / `[!TIP]` / `[!IMPORTANT]` / `[!WARNING]` / `[!CAUTION]`; diagrams in Mermaid |
-
-## Getting started
+## Quick start
 
 ```bash
-git clone <this-repo> && cd agentic-ai
+git clone https://github.com/CNAM-ECE/agentic-ai.git && cd agentic-ai
 
-# pick a module, (e.g, the final chatbot)
-cd src/06-agentic-chatbot
+# pick a TD, e.g. the final chatbot
+cd td/td06-agentic-chatbot
 conda create -n langgraph-test python=3.11 -y && conda activate langgraph-test
 pip install -r requirements.txt
 cp .env.example .env            # fill in the keys you need
 streamlit run app_hitl.py
 ```
 
-| Key | Used by | Get it |
-|---|---|---|
-| `OPENAI_API_KEY` | 03, 04, 05 (1–8), 06 (stages 1–3), CRAG, Self-RAG | platform.openai.com |
-| `GOOGLE_API_KEY` | 05 (9–12), 06 (stages 4–7) with free tier | aistudio.google.com |
-| `GROQ_API_KEY` | guardrails, evaluation, agentic / graph / multimodal RAG with free tier | console.groq.com |
-| `TAVILY_API_KEY` | web search tools | tavily.com |
-| `OPENWEATHER_API_KEY`, `ALPHAVANTAGE_API_KEY`, `WEATHERSTACK_API_KEY` | weather / stock tools | provider dashboards |
-| `PINECONE_API_KEY`, `NEO4J_*` | advanced RAG | pinecone.io, neo4j.com/aura |
-| `LANGSMITH_*` | tracing (optional) | smith.langchain.com |
+API keys, per-TD environments and runtime files are described in the [setup guide](td/HOW-TO.md).
 
-> [!TIP]
-> Open `.excalidraw` files with the **Excalidraw** VS Code extension, and `chatbot.db` with **SQLite Viewer**,
+## Conventions
 
-## Capstone projects
+| Topic | Rule |
+|---|---|
+| Lesson notes | `notes/NN-kebab-title.md`, titled `# Lesson N: Title`. Each starts with a **Video, Code, Diagram** header line and ends with numbered **References** |
+| TD folders | `td/tdNN-topic/`, numbered in course order. Upstream file names are kept so they match the video |
+| Environments | **One conda env per TD**. Pinned versions differ (LangChain 0.1.x in TD03, 1.x elsewhere) |
+| Secrets | Only `.env.example` (empty values) is committed. Copy it to `.env`, which `.gitignore` excludes |
+| Callouts | GitHub `> [!NOTE]` / `[!TIP]` / `[!IMPORTANT]` / `[!WARNING]` / `[!CAUTION]`; diagrams in Mermaid |
 
-The course ends with three end-to-end systems that pull every phase together:
+## Reference documentation
 
-- **Agentic Chatbot** ([13](docs/notes/13-first-agentic-chatbot,md)–[23](docs/notes/23-deployment-render,md)): LangGraph + Streamlit, SQLite memory, threads, LangSmith, tools, FAISS RAG, HITL stock purchase, CI/CD to AWS and Render,
-- **BappyGPT** ([24](docs/notes/24-project-bappygpt,md)): a ChatGPT clone on FastAPI + HTML/JS with Gemini, Chroma RAG, SQLAlchemy long-term memory, voice input, ECR + EC2 CI/CD,
-- **TripMate AI** ([25](docs/notes/25-project-tripmate-ai,md)): a four-agent travel planner (flight → hotel → itinerary → report) with Groq Llama 3,3, Tavily, AviationStack, Postgres checkpointer on Render, FastAPI,
+1. [LangGraph](https://langchain-ai.github.io/langgraph/)
+2. [LangChain](https://python.langchain.com/docs/introduction/)
+3. [LangSmith](https://docs.smith.langchain.com/)
+4. [Pydantic](https://docs.pydantic.dev/latest/)
+5. [Python `asyncio`](https://docs.python.org/3/library/asyncio.html)
 
-## License
+## Sources and attribution
 
-The notes in `docs/notes/` are my own write-ups of publicly taught material and are released under the [Apache 2,0 License](LICENSE), The code in `src/` and the files in `docs/slides`, `docs/diagrams` and `docs/interview-prep` come from the instructor's course repository [entbappy/Complete-Agentic-AI-Course](https://github,com/entbappy/Complete-Agentic-AI-Course) and remain the work of their original author, See [NOTICE](NOTICE), The course content belongs to its instructor and freeCodeCamp,org,
+1. [Agentic AI – Complete Course for Beginners — freeCodeCamp.org](https://www.youtube.com/watch?v=Zy7EXDONlTY)
+2. [entbappy/Complete-Agentic-AI-Course](https://github.com/entbappy/Complete-Agentic-AI-Course)
+
+The lesson notes in `notes/` are my own write-ups of publicly taught material and are released under the [Apache 2.0 License](LICENSE). The code in `td/` and the files in `lecture/slides`, `lecture/diagrams` and `interview-prep` come from the instructor's course repository and remain the work of their original author. See [NOTICE](NOTICE). The course content belongs to its instructor and freeCodeCamp.org.
